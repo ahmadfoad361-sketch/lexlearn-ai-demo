@@ -171,16 +171,20 @@ function priorityAdvice(priority){
 }
 function unifiedProgressHtml(model,showFocus,isCurrent){
  var visual=root.LEX_MOMENTS;
- return "<section class='skillStageScorecard unifiedStudentProgress' role='status' aria-live='polite'><h2>"+t(isCurrent?"مستواك التدريبي الحالي":"آخر مؤشر تدريبي متاح",isCurrent?"Your current practice level":"Latest available practice indicator")+"</h2><p class='scope'>"+t("مؤشر المسار التكيفي وفق أحدث ثلاث إجابات مقيمة لكل مهارة عند توفرها. ليس درجة جامعية.","Adaptive path indicator based on the latest three assessed answers per skill when available. Not a university grade.")+"</p>"+
+ return "<section class='unifiedStudentProgress' role='status' aria-live='polite'><h2>"+t(isCurrent?"مستواك التدريبي الحالي":"آخر مؤشر تدريبي متاح",isCurrent?"Your current practice level":"Latest available practice indicator")+"</h2>"+
  "<div class='progressSkills'>"+model.dimensions.map(function(d){
- var delta=d.delta===null?"":"<small class='scoreChange'>"+esc(d.delta===0?t("دون تغير عن المؤشر السابق","No change from previous indicator"):t("التغير عن المؤشر السابق: ","Change from previous indicator: ")+(d.delta>0?"+":"")+d.delta+t(" نقطة مئوية"," percentage points"))+"</small>";
- return "<article class='progressSkill'><h3>"+esc(weakName(d.dim))+"</h3>"+(visual&&d.value!==null?visual.ring(d.value,d.dim):"")+"<strong>"+esc(d.value===null?t("لم يُقَس بعد","Not measured yet"):noHtmlScore(d.value))+"</strong>"+delta+"</article>";
- }).join("")+"</div>"+
- (model.dimensions.some(function(d){return d.delta!==null;})?"<small class='scope'>"+t("التغير في المؤشر وصفي، وقد يتأثر باستكمال تصحيح سابق؛ لا يثبت وحده تحسن التعلم.","Indicator change is descriptive and may reflect recovered assessments; it does not by itself establish learning gain.")+"</small>":"")+
- "<div class='sessionAssessmentSummary'><h3>"+t("نتيجة هذه الجلسة","This session's assessment")+"</h3><p>"+esc(t("تم تقييم ","Assessed ")+model.assessed+" / "+model.taskCount+t(" إجابات"," answers"))+"</p>"+
+ var delta=d.delta===null?"":"<small class='scoreChange'>"+(d.delta===0?esc(t("دون تغير عن المؤشر السابق","No change from previous indicator")):
+  esc(t("التغير عن المؤشر السابق: ","Change from previous indicator: "))+"<bdi dir='ltr'>"+esc((d.delta>0?"+":"")+d.delta)+"</bdi>"+esc(t(" نقطة مئوية"," percentage points")))+"</small>";
+ var measured=d.value!==null;
+ var value=measured?"<strong class='practiceScoreValue' dir='ltr'>"+esc(noHtmlScore(d.value))+"</strong>":
+  "<strong class='practiceScoreMissing'>"+esc(t("لم يُقَس بعد","Not measured yet"))+"</strong>";
+ return "<article class='practiceSkill' data-skill='"+esc(d.dim)+"' aria-label='"+esc(weakName(d.dim))+"'><div class='practiceScoreDial'>"+(visual?visual.ring(measured?d.value:0,d.dim):"")+value+"</div><h3>"+esc(weakName(d.dim))+"</h3>"+delta+"</article>";
+ }).join("")+"</div><p class='practiceScoreScope'>"+t("مؤشر المسار التكيفي وفق أحدث ثلاث إجابات مقيمة لكل مهارة عند توفرها. ليس درجة جامعية.","Adaptive path indicator based on the latest three assessed answers per skill when available. Not a university grade.")+"</p>"+
+ (model.dimensions.some(function(d){return d.delta!==null;})?"<small class='practiceScoreScope practiceScoreNote'>"+t("التغير في المؤشر وصفي، وقد يتأثر باستكمال تصحيح سابق؛ لا يثبت وحده تحسن التعلم.","Indicator change is descriptive and may reflect recovered assessments; it does not by itself establish learning gain.")+"</small>":"")+
+ "<div class='sessionAssessmentSummary'><h3>"+t("نتيجة هذه الجلسة","This session's assessment")+"</h3><p>"+esc(t("تم تقييم ","Assessed "))+"<bdi dir='ltr'>"+esc(model.assessed+" / "+model.taskCount)+"</bdi>"+esc(t(" إجابات"," answers"))+"</p>"+
  (model.excluded?"<small>"+esc(t("محاولات مكررة مغلقة دون درجة: ","Repeated attempts closed without a score: ")+model.excluded)+"</small>":"")+
  (model.other?"<small>"+esc(t("إجابات غير مقيمة بعد: ","Answers not reliably assessed yet: ")+model.other)+"</small>":"")+"</div>"+
- (showFocus?"<p class='scope'>"+t("تركيز هذه الجلسة: ","This session's focus: ")+esc(weakName(model.sessionPriority))+" · "+esc(priorityAdvice(model.sessionPriority))+"</p>":"")+
+ (showFocus?"<p class='scope'>"+t("تركيز هذه الجلسة: ","This session's focus: ")+esc(weakName(model.sessionPriority))+(isCurrent&&model.sessionPriority===model.nextPriority?"":" · "+esc(priorityAdvice(model.sessionPriority)))+"</p>":"")+
  (isCurrent?"<p class='nextAdvice'><b>"+t("خطوتك القادمة: ","Your next step: ")+"</b>"+esc(priorityAdvice(model.nextPriority))+"</p>":"")+"</section>";
 }
 // Research-aligned review uses only confirmed feedback from the existing official grader.
