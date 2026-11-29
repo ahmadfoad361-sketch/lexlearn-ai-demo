@@ -485,3 +485,147 @@ html[data-learner-theme] #studentTrainingApp .lexPastAnswer[open]{background:var
 .lexAnswerPart .clearQuestionPrompt{background:transparent;box-shadow:none;border:0;padding:0;margin:0}
 .lexAnswerPart .questionComparison{margin:8px 0 14px}
 @media(max-width:480px){.lexAnswerParts{gap:10px}.lexAnswerPart{padding:10px}.lexAnswerPart>label{font-size:1rem}}
+
+/* Adaptive practice indicators on the student training page. */
+.unifiedStudentProgress {
+  --practice-card: #fffaf4;
+  --practice-ink: #192338;
+  --practice-muted: #584b52;
+  --practice-divider: #e4d6ce;
+  --practice-track: #e9ded8;
+  --practice-recall: #9a3555;
+  --practice-understanding: #8e641f;
+  padding: clamp(1rem, 3vw, 2rem);
+  margin: 1.25rem 0;
+  border: 1px solid var(--practice-divider);
+  border-radius: 22px;
+  background: var(--practice-card);
+  color: var(--practice-ink);
+}
+
+html[data-learner-theme="dark"] .unifiedStudentProgress {
+  --practice-card: #151e31;
+  --practice-ink: #fff7ee;
+  --practice-muted: #d1bfc2;
+  --practice-divider: #364158;
+  --practice-track: #303c52;
+  --practice-recall: #ce8ca4;
+  --practice-understanding: #e6cba4;
+}
+
+.unifiedStudentProgress h2 {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.2rem, 3vw, 1.55rem);
+}
+
+.unifiedStudentProgress .progressSkills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.35rem, 3vw, 2rem);
+  max-width: 36rem;
+  margin: .85rem auto 0;
+}
+
+.unifiedStudentProgress .practiceSkill {
+  --practice-accent: var(--practice-understanding);
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.unifiedStudentProgress .practiceSkill[data-skill="recall"] {
+  --practice-accent: var(--practice-recall);
+}
+
+.unifiedStudentProgress .practiceScoreDial {
+  display: grid;
+  place-items: center;
+  width: min(100%, clamp(7rem, 22vw, 12rem));
+  aspect-ratio: 1;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.unifiedStudentProgress .practiceScoreDial > * {
+  grid-area: 1 / 1;
+}
+
+.unifiedStudentProgress .practiceScoreDial .momentRing {
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+.unifiedStudentProgress .practiceScoreDial .ringBase {
+  stroke: var(--practice-track);
+}
+
+.unifiedStudentProgress .practiceScoreDial .ringValue {
+  stroke: var(--practice-accent);
+  stroke-linecap: round;
+}
+
+.unifiedStudentProgress .practiceScoreDial .ringValue[stroke-dasharray="0 100"] {
+  visibility: hidden;
+}
+
+.unifiedStudentProgress .practiceScoreValue {
+  color: var(--practice-ink);
+  font-size: 2rem;
+  font-size: clamp(1.55rem, 28cqi, 3.05rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.unifiedStudentProgress .practiceScoreMissing {
+  max-width: 68%;
+  color: var(--practice-muted);
+  font-size: .86rem;
+  line-height: 1.35;
+}
+
+.unifiedStudentProgress .practiceSkill h3 {
+  margin: .05rem 0 0;
+  color: var(--practice-accent);
+  font-size: clamp(.92rem, 2.7vw, 1.15rem);
+}
+
+.unifiedStudentProgress :is(.scoreChange, .practiceScoreScope) {
+  color: var(--practice-muted);
+  font-size: .83rem;
+}
+
+.unifiedStudentProgress .scoreChange {
+  display: block;
+  margin-top: .25rem;
+}
+
+.unifiedStudentProgress .practiceScoreScope {
+  margin: .95rem auto 0;
+  max-width: 42rem;
+  text-align: center;
+}
+
+.unifiedStudentProgress .sessionAssessmentSummary {
+  margin-top: 1rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--practice-divider);
+}
+
+.unifiedStudentProgress .sessionAssessmentSummary h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.unifiedStudentProgress .sessionAssessmentSummary p {
+  margin: .25rem 0;
+}
+
+.unifiedStudentProgress .sessionAssessmentSummary small {
+  display: block;
+}
+
+.unifiedStudentProgress .nextAdvice {
+  margin: .8rem 0 0;
+}
