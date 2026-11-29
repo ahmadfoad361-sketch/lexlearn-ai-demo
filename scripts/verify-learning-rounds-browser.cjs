@@ -21,9 +21,26 @@ async function main(){
    const ctx=await browser.newContext({viewport:{width:lang==='ar'?390:1180,height:850},reducedMotion:'reduce'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
    await ctx.route('**/*',route=>{
     const u=new URL(route.request().url());if(u.origin!==base)return route.abort('blockedbyclient');
-    if(u.pathname==='/rounds-qa.html')return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"'+(dark?' data-learner-theme="dark"':' data-learner-theme="light"')+'><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/learner-experience.css"><link rel="stylesheet" href="/assets/study-coach.css"><link rel="stylesheet" href="/assets/legal-study.css"><link rel="stylesheet" href="/assets/learning-rounds.css"><link rel="stylesheet" href="/assets/comparison-cards.css"><link rel="stylesheet" href="/assets/legal-case-guide.css"><link rel="stylesheet" href="/assets/question-clarity.css"></head><body style="margin:0;padding:12px;box-sizing:border-box;font:16px/1.6 system-ui"><main id="studentTrainingApp"><textarea id="officialDraft"></textarea><div id="round"></div><div id="practice"></div></main><script>'+setup+'</script><script src="/assets/legal-study.js"></script><script src="/assets/legal-case-guide.js"></script><script src="/assets/study-coach.js"></script><script src="/assets/session-moments.js"></script><script src="/assets/learning-rounds.js"></script><script src="/assets/beginner-prompts.js"></script><script src="/assets/question-style.js"></script><script src="/assets/comparison-cards.js"></script></body></html>'});return route.continue();
+    if(u.pathname==='/rounds-qa.html')return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"'+(dark?' data-learner-theme="dark"':' data-learner-theme="light"')+'><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/learning-moments.css"><link rel="stylesheet" href="/assets/learner-experience.css"><link rel="stylesheet" href="/assets/study-coach.css"><link rel="stylesheet" href="/assets/legal-study.css"><link rel="stylesheet" href="/assets/learning-rounds.css"><link rel="stylesheet" href="/assets/comparison-cards.css"><link rel="stylesheet" href="/assets/legal-case-guide.css"><link rel="stylesheet" href="/assets/question-clarity.css"></head><body style="margin:0;padding:12px;box-sizing:border-box;font:16px/1.6 system-ui"><main id="studentTrainingApp"><textarea id="officialDraft"></textarea><div id="round"></div><div id="practice"></div></main><script>'+setup+'</script><script src="/assets/legal-study.js"></script><script src="/assets/legal-case-guide.js"></script><script src="/assets/study-coach.js"></script><script src="/assets/session-moments.js"></script><script src="/assets/learning-rounds.js"></script><script src="/assets/beginner-prompts.js"></script><script src="/assets/question-style.js"></script><script src="/assets/comparison-cards.js"></script><script src="/assets/learning-moments.js"></script><script src="/assets/student-path.js"></script></body></html>'});return route.continue();
    });
-   await p.goto(base+'/rounds-qa.html');
+   await p.goto(base+'/rounds-qa.html?lang='+lang);
+   await p.evaluate(()=>{
+    const host=document.createElement('div');host.id='scorecardFixture';document.querySelector('#studentTrainingApp').appendChild(host);
+    host.innerHTML=LEX_STUDENT_PATH.unifiedProgressHtml({
+     dimensions:[{dim:'recall',value:40,delta:null},{dim:'understanding',value:27,delta:null}],
+     assessed:0,excluded:0,other:0,taskCount:3,sessionPriority:'recall',nextPriority:'understanding'
+    },true,true);
+   });
+   assert.deepEqual(await p.locator('#scorecardFixture .practiceScoreValue').allTextContents(),['40%','27%']);
+   const dials=await p.locator('#scorecardFixture .practiceScoreDial').evaluateAll(nodes=>nodes.map(node=>{
+    const box=node.getBoundingClientRect();return {x:box.x,y:box.y,width:box.width};
+   }));
+   assert.equal(dials[0].width,dials[1].width);
+   assert.equal(dials[0].y,dials[1].y);
+   assert.ok(dials[0].width>=100);
+   assert.equal(dials[0].x>dials[1].x,lang==='ar');
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   await p.locator('#scorecardFixture').evaluate(el=>el.remove());
    // Use the existing official renderers with synthetic prompts; no academic writes.
    await p.evaluate(()=>{
     const en=document.documentElement.lang==='en',lang=en?'en':'ar';
