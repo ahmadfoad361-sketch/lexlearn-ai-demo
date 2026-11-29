@@ -561,7 +561,7 @@ html[data-learner-theme="dark"] .unifiedStudentProgress {
   stroke: var(--practice-track);
 }
 
-.unifiedStudentProgress .practiceScoreDial .ringValue {
+.unifiedStudentProgress .practiceSkill .practiceScoreDial .ringValue {
   stroke: var(--practice-accent);
   stroke-linecap: round;
 }
@@ -602,9 +602,14 @@ html[data-learner-theme="dark"] .unifiedStudentProgress {
 }
 
 .unifiedStudentProgress .practiceScoreScope {
+  display: block;
   margin: .95rem auto 0;
   max-width: 42rem;
   text-align: center;
+}
+
+.unifiedStudentProgress .practiceScoreNote {
+  margin-top: .25rem;
 }
 
 .unifiedStudentProgress .sessionAssessmentSummary {
