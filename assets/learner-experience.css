@@ -561,7 +561,7 @@ html[data-learner-theme="dark"] .unifiedStudentProgress {
   stroke: var(--practice-track);
 }
 
-.unifiedStudentProgress .practiceSkill .practiceScoreDial .ringValue {
+.unifiedStudentProgress .practiceSkill[data-skill] .practiceScoreDial .ringValue {
   stroke: var(--practice-accent);
   stroke-linecap: round;
 }
