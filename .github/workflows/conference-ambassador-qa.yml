@@ -1,0 +1,26 @@
+name: Conference ambassador QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/conference-ambassador.js'
+      - 'supabase/functions/lexlearn-conference-ambassador/**'
+      - '.github/workflows/conference-ambassador-qa.yml'
+  push:
+    branches: [conference-ai-ambassador-20261201]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check browser script syntax
+        run: node --check assets/conference-ambassador.js
+      - name: Staging synthetic negotiation smoke
+        run: |
+          set -eu
+          curl --silent --show-error --max-time 50 'https://htctvnznmimylwvtwtnv.supabase.co/functions/v1/lexlearn-ambassador-smoke-20261201?run=negotiation-smoke-20261201' > /tmp/amb-smoke.json
+          cat /tmp/amb-smoke.json
+          node -e 'const x=require("/tmp/amb-smoke.json");if(!x.results||x.results.length!==3||!x.results.every(r=>r.ok))process.exit(1)'
