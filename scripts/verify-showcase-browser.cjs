@@ -24,6 +24,16 @@ async function main(){
    const page=await context.newPage(),errors=[];
    page.on("pageerror",e=>errors.push(String(e.message||e)));
    await page.goto(BASE+(lang==="ar"?"/showcase.html":"/showcase-en.html"),{waitUntil:"domcontentloaded"});
+   await page.locator("#lexCountrySelect").waitFor({timeout:15000});
+   assert.equal(await page.locator("#startDemo").count(),0,"demo must not open before choosing a country");
+   await page.locator("#lexCountryForm button").click();
+   assert.ok((await page.locator("#lexCountryMessage").innerText()).includes(lang==="ar"?"رجاء اختيار الدولة":"Please select a country"));
+   await page.locator("#lexCountrySelect").selectOption("kw");
+   await page.locator("#lexCountryForm button").click();
+   assert.equal(await page.locator("#startDemo").count(),0,"unreleased Kuwait must not fall back to Qatar");
+   assert.ok((await page.locator("#lexCountryMessage").innerText()).includes(lang==="ar"?"قيد المراجعة":"under review"));
+   await page.locator("#lexCountrySelect").selectOption("qa");
+   await page.locator("#lexCountryForm button").click();
    await page.locator("#startDemo").waitFor({timeout:15000});
 
    // Test corrected Back link on public visitor demo.
@@ -110,6 +120,20 @@ async function main(){
    assert.equal(await page.locator("#firstStageFromResults").getAttribute("href"),previewHref,
     "result and training-summary preview links agree");
 
+   // Transfer only the synthetic completed attempt into an isolated preview tab.
+   const snapshot=await page.evaluate(()=>Object.fromEntries(Object.entries(sessionStorage)));
+   const preview=await context.newPage();
+   preview.on("pageerror",e=>errors.push("preview: "+e.message));
+   await preview.addInitScript(saved=>{for(const [k,v] of Object.entries(saved))sessionStorage.setItem(k,v);},snapshot);
+   await preview.goto(BASE+"/"+previewHref,{waitUntil:"domcontentloaded"});
+   await preview.locator("#programApp").waitFor();
+   await preview.waitForFunction(()=>document.querySelector("#programApp").textContent.trim().length>0);
+   const previewText=await preview.locator("#programApp").innerText();
+   assert.ok(!previewText.includes("سجّل الدخول لبدء التشخيص الحقيقي"));
+   assert.ok(!previewText.includes("Sign in to begin the real diagnostic"));
+   assert.equal(await preview.locator("#lexCountrySelect").count(),0);
+   await preview.close();
+
    // A new attempt in the same tab must reset the last attempt's marker.
    await page.locator("#retryDemo").click();
    assert.equal(await page.evaluate(()=>sessionStorage.getItem("lexlearn-showcase-first-session-v1")),null,
@@ -122,16 +146,16 @@ async function main(){
    assert.equal(await page.locator("#firstStageFromResults").count(),0,
     "prior guided completion must not carry over to second attempt");
 
-   // Visiting the proper visitor preview path must not request student login.
-   const preview=await context.newPage();
-   preview.on("pageerror",e=>errors.push("preview: "+e.message));
-   await preview.goto(BASE+"/"+previewHref,{waitUntil:"domcontentloaded"});
-   await preview.waitForTimeout(300);
-   const previewText=await preview.locator("body").innerText();
-   assert.ok(!previewText.includes("سجّل الدخول لبدء التشخيص الحقيقي"),
-    "public preview must never point to student sign-in");
-   assert.ok(!previewText.includes("Sign in to begin the real diagnostic"));
-   assert.ok(await preview.locator("#programApp").count(),"preview app exists");
+   // Direct navigation without a completed attempt must return to selection.
+   const fresh=await context.newPage();
+   fresh.on("pageerror",e=>errors.push("fresh preview: "+e.message));
+   await fresh.goto(BASE+"/"+previewHref,{waitUntil:"domcontentloaded"});
+   await fresh.locator("#lexCountrySelect").waitFor();
+   assert.equal(await fresh.locator("#programApp").count(),0);
+   await fresh.close();
+   await page.goto(BASE+"/"+previewHref,{waitUntil:"domcontentloaded"});
+   await page.locator("#lexCountrySelect").waitFor();
+   assert.equal(await page.locator("#programApp").count(),0,"new incomplete attempt cannot inherit completed proof");
    if(errors.length)throw new Error(lang+" browser errors: "+errors.join(" | "));
    console.log("PASS "+lang+": mobile diagnostic, 6 explanations, 4 practice steps, new attempt reset, public preview, zero server writes");
    await context.close();
