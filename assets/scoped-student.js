@@ -12,7 +12,14 @@ function routeDecision(profile,config,route){
  if(!route.course||route.course.country_code!==profile.country_code||typeof route.course.course_id!=="string"||!route.course.course_id)return "scope_mismatch";
  return "open";
 }
-if(typeof module==="object"&&module.exports)module.exports={routeDecision};
+// A confirmed server save is distinct from a subsequent view refresh.
+async function saveAndRefresh(save,refresh,onSaved){
+ let response;
+ try{response=await save();if(!response?.response_id)return "unconfirmed";}catch{return "unconfirmed";}
+ onSaved();
+ try{await refresh();return "saved";}catch{return "saved_refresh_failed";}
+}
+if(typeof module==="object"&&module.exports)module.exports={routeDecision,saveAndRefresh};
 if(!root?.document)return;
 const doc=root.document,app=doc.getElementById("scopedApp"),en=new URLSearchParams(root.location.search).get("lang")==="en",lang=en?"en":"ar",t=(ar,eng)=>en?eng:ar;
 doc.documentElement.lang=lang;doc.documentElement.dir=en?"ltr":"rtl";doc.title=t("LexLearn — مسار الطالب","LexLearn — Student pathway");
@@ -55,7 +62,7 @@ function render(o){const phase={baseline:t("التشخيص الأولي","Baseli
  app.appendChild(skills);app.appendChild(consentAction(t("سحب الموافقة على التصحيح الذكي","Withdraw AI grading consent"),false,async()=>{showConsentDeclined();}));
  if(o.phase==="completed"){app.appendChild(el("p",t("أتممت مراحل المسار.","You completed the pathway."),"status"));return;}
  for(const task of o.tasks){const box=el("section",undefined,"task");box.appendChild(el("p",t("المهمة ","Task ")+task.slot,"meta"));box.appendChild(el("p",task.prompt_ar));
- if(task.status==="unanswered"){const input=el("textarea");const draftKey=o.run_id+":"+o.phase+":"+task.slot;input.value=drafts.get(draftKey)||"";input.oninput=()=>drafts.set(draftKey,input.value);input.maxLength=4000;input.setAttribute("aria-label",t("إجابتك عن المهمة ","Answer to task ")+task.slot);const message=el("p",undefined,"meta");const submit=btn(t("حفظ الإجابة","Save answer"),async()=>{if(busy)return;const answer=input.value.trim();if(!answer){message.textContent=t("اكتب إجابتك أولًا.","Enter your answer first.");return;}busy=true;submit.disabled=true;try{const r=await invoke("lexlearn-scoped-student-v1",{action:"submit",course_id:course.course_id,run_id:o.run_id,phase:o.phase,slot:task.slot,answer});if(!r.response_id)throw Error("save_unconfirmed");drafts.delete(draftKey);message.textContent=t("تم حفظ الإجابة.","Answer saved.");await open();}catch{message.textContent=t("تعذر تأكيد الحفظ. أعد المحاولة بنفس الإجابة.","Save could not be confirmed. Retry with the same answer.");}finally{busy=false;submit.disabled=false;}});box.append(input,submit,message);}
+ if(task.status==="unanswered"){const input=el("textarea");const draftKey=o.run_id+":"+o.phase+":"+task.slot;input.value=drafts.get(draftKey)||"";input.oninput=()=>drafts.set(draftKey,input.value);input.maxLength=4000;input.setAttribute("aria-label",t("إجابتك عن المهمة ","Answer to task ")+task.slot);const message=el("p",undefined,"meta");const submit=btn(t("حفظ الإجابة","Save answer"),async()=>{if(busy)return;const answer=input.value.trim();if(!answer){message.textContent=t("اكتب إجابتك أولًا.","Enter your answer first.");return;}busy=true;submit.disabled=true;let outcome="unconfirmed";try{outcome=await saveAndRefresh(()=>invoke("lexlearn-scoped-student-v1",{action:"submit",course_id:course.course_id,run_id:o.run_id,phase:o.phase,slot:task.slot,answer}),open,()=>{drafts.delete(draftKey);input.disabled=true;message.textContent=t("تم حفظ الإجابة.","Answer saved.");});if(outcome==="unconfirmed")message.textContent=t("تعذر تأكيد الحفظ. أعد المحاولة بنفس الإجابة.","Save could not be confirmed. Retry with the same answer.");if(outcome==="saved_refresh_failed")message.textContent=t("تم حفظ الإجابة، لكن تعذر تحديث الشاشة. استخدم تحديث حالة التصحيح دون إعادة الإرسال.","Your answer was saved, but the view could not refresh. Refresh grading status instead of resubmitting.");}finally{busy=false;submit.disabled=outcome!=="unconfirmed";}});box.append(input,submit,message);}
  else{const status=task.status==="graded"?(Number.isFinite(task.score)?t("تم التصحيح: ","Graded: ")+task.score+"%":t("تم تقييم الإجابة. تظهر النتيجة بعد اكتمال المرحلة.","Answer assessed. Results appear after the stage is complete.")):task.status==="review_required"?t("تحتاج الإجابة إلى مراجعة.","Answer needs review."):t("الإجابة محفوظة وتنتظر التصحيح.","Answer saved; awaiting grading.");box.appendChild(el("p",status,"status"));const note=en?task.feedback_en:task.feedback_ar;if(o.phase==="training"&&typeof note==="string"&&note.trim())box.appendChild(el("p",note));}
  app.appendChild(box);}
  app.appendChild(btn(t("تحديث حالة التصحيح","Refresh grading status"),async()=>{if(busy)return;busy=true;try{await open();}catch{notice("temporarily_unavailable");}finally{busy=false;}}));
