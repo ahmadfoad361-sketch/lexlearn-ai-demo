@@ -14,7 +14,7 @@ function card(title,subtitle){
 function resetLocal(){answers=[];questionIndex=0;trainingIndex=0;training=[];result=null;}
 function resetCountry(){
  // Only explicit switch discards visitor demo drafts. No student storage is touched.
- for(const key of ["lexlearn-demo-v3-ar","lexlearn-demo-v3-en","lexlearn-showcase-first-session-v1"]){try{sessionStorage.removeItem(key);}catch(_){}}
+ for(const key of ["lexlearn-demo-v3-ar","lexlearn-demo-v3-en","lexlearn-showcase-first-session-v1","lexlearn-demo-country-v1"]){try{sessionStorage.removeItem(key);}catch(_){}}
  location.reload();
 }
 function addSwitch(){
@@ -35,7 +35,7 @@ function selection(){
 }
 function start(selected){
  if(locked)return;let route;try{route=countryRoute(selected);}catch(_){return;}
- locked=true;country=selected;resetLocal();addSwitch();
+ locked=true;country=selected;resetLocal();try{sessionStorage.setItem('lexlearn-demo-country-v1',selected);}catch(_){}addSwitch();
  if(route==="legacy_qatar"){
   const s=document.createElement("script");s.src=ar?"assets/showcase.js?v=20261125.paired1":"assets/showcase-en.js?v=20261125.paired1";
   s.onerror=()=>{const c=card(t("تعذر تحميل اختبار قطر","Qatar diagnostic could not load"));c.append(btn(t("إعادة المحاولة","Retry"),()=>location.reload()));};
