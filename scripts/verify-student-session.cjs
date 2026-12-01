@@ -41,6 +41,18 @@ async function run({en=false,marker,session=true,error,access,consent=true,role,
  r=await run({role:'admin'});await assert.rejects(()=>r.cloud.signInStudent('admin','test-only'),/student_account_not_active/);
  r=await run({session:false});await assert.rejects(()=>r.cloud.signInStudent('verified','test-only'),/student_session_missing/);
 
+
+ // Scoped student: an acknowledged save remains confirmed even if refresh fails.
+ const {saveAndRefresh}=require('../assets/scoped-student.js');
+ let acknowledged=0,refreshes=0;
+ const acknowledgedSave=async()=>({response_id:'synthetic-response'});
+ const onSaved=()=>{acknowledged++};
+ assert.equal(await saveAndRefresh(acknowledgedSave,async()=>{refreshes++},onSaved),'saved');
+ assert.equal(await saveAndRefresh(acknowledgedSave,async()=>{refreshes++;throw Error('offline')},onSaved),'saved_refresh_failed');
+ assert.equal(await saveAndRefresh(async()=>{throw Error('offline')},async()=>{refreshes++},onSaved),'unconfirmed');
+ assert.equal(await saveAndRefresh(async()=>({}),async()=>{refreshes++},onSaved),'unconfirmed');
+ assert.equal(acknowledged,2);assert.equal(refreshes,2);
+ console.log('PASS: confirmed scoped saves, refresh failures and retry safety.');
  const glossaryContext={document:{documentElement:{lang:'ar'}}};
  glossaryContext.LEX_GLOSSARY_ACCESS={check:async()=>true,notice:()=>"unlocked",canShowTerms:()=>true};
  vm.createContext(glossaryContext);
