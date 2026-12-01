@@ -1,0 +1,55 @@
+(function(root){
+"use strict";
+const STAGE="https://htctvnznmimylwvtwtnv.supabase.co";
+function routeDecision(profile,config,route){
+ if(!profile||profile.role!=="student"||profile.active!==true||profile.account_status!=="active")return "sign_in";
+ if(profile.country_code==="qa")return "legacy_qa";
+ if(!profile.country_code||profile.country_code==="other")return "country_required";
+ if(profile.must_change_password===true)return "password_required";
+ if(config?.supabaseUrl!==STAGE||config?.mode!=="staging")return "course_not_released";
+ if(!route)return "resolve";
+ if(route.status!=="route_identified_requires_lifecycle")return route.status||"course_not_released";
+ if(!route.course||route.course.country_code!==profile.country_code||typeof route.course.course_id!=="string"||!route.course.course_id)return "scope_mismatch";
+ return "open";
+}
+if(typeof module==="object"&&module.exports)module.exports={routeDecision};
+if(!root?.document)return;
+const doc=root.document,app=doc.getElementById("scopedApp"),en=new URLSearchParams(root.location.search).get("lang")==="en",lang=en?"en":"ar",t=(ar,eng)=>en?eng:ar;
+doc.documentElement.lang=lang;doc.documentElement.dir=en?"ltr":"rtl";doc.title=t("LexLearn — مسار الطالب","LexLearn — Student pathway");
+const sw=doc.getElementById("switchLang");sw.href="?lang="+(en?"ar":"en");sw.textContent=t("English","العربية");
+const logout=doc.getElementById("logout");logout.textContent=t("تسجيل الخروج","Sign out");
+let cloud=root.LEX_CLOUD,db=null,profile=null,course=null,activeRun=null,busy=false,feedback=new Map();
+function el(tag,txt,cls){const x=doc.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x;}
+function link(href,txt){const x=el("a",txt);x.href=href;return x;}
+function btn(txt,fn){const x=el("button",txt);x.type="button";x.onclick=fn;return x;}
+function replace(...nodes){app.replaceChildren(...nodes);}
+function notice(code){const messages={
+ sign_in:[ "سجّل الدخول إلى حساب الطالب.","Sign in to your student account."],
+ country_required:["يجب تحديد الدولة والكلية في حسابك أولًا. راجع المشرف.","Your country and faculty must be specified in your account. Contact the supervisor."],
+ password_required:["يلزم استكمال تغيير كلمة المرور قبل بدء التدريب. تواصل مع المشرف إذا تعذر ذلك.","Change your password before training. Contact the supervisor if necessary."],
+ enrollment_required:["لم يتم إسناد المقرر إلى حسابك بعد.","This course has not been assigned to your account yet."],
+ faculty_details_required:["بيانات الجامعة والكلية والسنة الدراسية غير مكتملة.","University, faculty and year details are incomplete."],
+ scope_mismatch:["تعذر التحقق من تطابق المقرر مع دولة حسابك.","The course could not be matched to your account country."],
+ no_verified_faculty_course:["لا يوجد مقرر معتمد مطابق لبيانات كليتك حتى الآن.","No verified course matches your faculty yet."],
+ ambiguous_faculty_course:["يوجد تعارض في تحديد المقرر. راجع المشرف.","Course selection is ambiguous. Contact the supervisor."],
+ course_not_released:["المسار الخاص بدولتك قيد المراجعة والإعداد. لن تُعرض عليك أسئلة دولة أخرى.","Your country's pathway is under review. Questions from another country will not be shown."],
+ access_or_release_blocked:["المسار غير متاح لحسابك حاليًا. راجع المشرف للتحقق من التسجيل والاعتماد.","This pathway is not available to your account. Ask the supervisor to verify enrollment and release."],
+ temporarily_unavailable:["تعذر التحقق من المسار. لا تُفقد الإجابات المحفوظة.","Pathway verification failed. Saved answers are not lost."]
+ };const m=messages[code]||messages.course_not_released;
+ replace(el("h1",t("مسارك القانوني","Your legal pathway")),el("p",t(m[0],m[1]),"status"),link(en?"student-login-en.html":"student-login.html",t("تسجيل الدخول","Sign in")));
+}
+async function invoke(name,body){const r=await db.functions.invoke(name,{body});if(r.error)throw Error("temporarily_unavailable");if(!r.data||typeof r.data!=="object")throw Error("temporarily_unavailable");return r.data;}
+async function open(){const o=await invoke("lexlearn-scoped-student-v1",{action:"open",course_id:course.course_id});if(!o.course||o.course.id!==course.course_id||o.course.country_code!==profile.country_code||!Array.isArray(o.tasks))throw Error("scope_mismatch");activeRun=o;render(o);}
+function render(o){const phase={baseline:t("التشخيص الأولي","Baseline assessment"),training:t("التدريب التكيفي","Adaptive training"),post:t("التقييم النهائي","Final assessment"),completed:t("اكتمل المسار","Pathway complete")}[o.phase];if(!phase){notice("temporarily_unavailable");return;}
+ replace(el("h1",course.title_ar),el("p",t("المقرر ","Course ")+course.course_code+" · "+course.university+" · "+course.faculty,"meta"),el("h2",phase+(o.session?" · "+t("جلسة ","Session ")+o.session:"")));
+ app.appendChild(el("p",t("التقدير تعليمي مبدئي وليس درجة جامعية معتمدة.","Learning estimates are preliminary, not accredited university grades."),"meta"));
+ if(o.phase==="completed"){app.appendChild(el("p",t("أتممت مراحل المسار.","You completed the pathway."),"status"));return;}
+ for(const task of o.tasks){const box=el("section",undefined,"task");box.appendChild(el("p",t("المهمة ","Task ")+task.slot,"meta"));box.appendChild(el("p",task.prompt_ar));
+ if(task.status==="unanswered"){const input=el("textarea");input.maxLength=4000;input.setAttribute("aria-label",t("إجابتك عن المهمة ","Answer to task ")+task.slot);const message=el("p",undefined,"meta");const submit=btn(t("حفظ الإجابة","Save answer"),async()=>{if(busy)return;const answer=input.value.trim();if(!answer){message.textContent=t("اكتب إجابتك أولًا.","Enter your answer first.");return;}busy=true;submit.disabled=true;try{const r=await invoke("lexlearn-scoped-student-v1",{action:"submit",course_id:course.course_id,run_id:o.run_id,phase:o.phase,slot:task.slot,answer});if(!r.response_id)throw Error("save_unconfirmed");message.textContent=t("تم حفظ الإجابة.","Answer saved.");await open();}catch{message.textContent=t("تعذر تأكيد الحفظ. أعد المحاولة بنفس الإجابة.","Save could not be confirmed. Retry with the same answer.");}finally{busy=false;submit.disabled=false;}});box.append(input,submit,message);}
+ else{const status=task.status==="graded"?t("تم التصحيح: ","Graded: ")+task.score+"%":task.status==="review_required"?t("تحتاج الإجابة إلى مراجعة.","Answer needs review."):t("الإجابة محفوظة وتنتظر التصحيح.","Answer saved; awaiting grading.");box.appendChild(el("p",status,"status"));}
+ app.appendChild(box);}
+ app.appendChild(btn(t("تحديث حالة التصحيح","Refresh grading status"),async()=>{if(busy)return;busy=true;try{await open();}catch{notice("temporarily_unavailable");}finally{busy=false;}}));
+}
+async function boot(){try{if(!cloud?.isConfigured?.()){notice("sign_in");return;}db=cloud.db();profile=await cloud.requireStudent();logout.hidden=false;logout.onclick=async()=>{await cloud.clearStudentSession();root.location.replace(en?"student-login-en.html":"student-login.html");};let d=routeDecision(profile,root.LEX_CONFIG,null);if(d==="legacy_qa"){root.location.replace(en?"student-en.html":"student.html");return;}if(d!=="resolve"){notice(d);return;}const route=await invoke("lexlearn-course-route-preview-v1",{});d=routeDecision(profile,root.LEX_CONFIG,route);if(d!=="open"){notice(d);return;}course=route.course;await open();}catch(e){notice(e?.message==="scope_mismatch"?"scope_mismatch":cloud?.sessionFailure?.(e)?"sign_in":"temporarily_unavailable");}}
+boot();
+})(typeof window!=="undefined"?window:null);
