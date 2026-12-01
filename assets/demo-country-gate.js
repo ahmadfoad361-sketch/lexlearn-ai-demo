@@ -39,17 +39,18 @@ function choose(message){
  doc.getElementById("lexCountryForm").addEventListener("submit",e=>{
   e.preventDefault();const country=select.value;const state=decision(country,false,false);
   if(state==="required"){msg.textContent=tr("رجاء اختيار الدولة لتجربة الديمو الخاص بها","Please select a country to try its demo.");select.focus();return;}
-  if(state!=="allowed"){msg.textContent=tr("الديمو الخاص بهذه الدولة قيد المراجعة ولم يُتح بعد.","This country's demo is under review and is not available yet.");return;}
+  if(state!=="allowed"){if(get(KEY)!==country)clear();msg.textContent=tr("الديمو الخاص بهذه الدولة قيد المراجعة ولم يُتح بعد.","This country's demo is under review and is not available yet.");return;}
   if(get(KEY)!==country)clear();
   if(!store(KEY,country)){msg.textContent=tr("تعذر حفظ اختيار الدولة. اسمح بالتخزين المؤقت وأعد المحاولة.","Country selection could not be saved. Enable session storage and retry.");return;}
-  changeControl();load();
+  select.disabled=true;doc.querySelector("#lexCountryForm button").disabled=true;changeControl();load();
  });
 }
 if(!app)return;
 if(preview){
  const country=get(KEY);
  const proof=validProof(country,parse(GUIDE),parse("lexlearn-demo-v3-"+lang),lang);
- if(decision(country,true,proof)==="allowed"){changeControl();load();}
+ const requested=new URLSearchParams(location.search).get("country");
+ if(decision(country,true,proof)==="allowed"&&(!requested||requested===country)){changeControl();load();}
  else {try{sessionStorage.setItem("lexlearn-demo-gate-notice-v1",country? "diagnostic_required":"required");}catch(_){} location.replace(ar?"showcase.html":"showcase-en.html");}
 }else{
  const n=get("lexlearn-demo-gate-notice-v1");try{sessionStorage.removeItem("lexlearn-demo-gate-notice-v1");}catch(_){}
