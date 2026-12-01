@@ -27,7 +27,7 @@ Deno.serve(async(req)=>{
   if(!question||!token)return json(req,{error:"invalid"},400);
   if(!await checkCaptcha(token,new URL(origin).hostname))return json(req,{error:"verification"},403);
   if(!await reserve(req))return json(req,{error:"limit"},429);
-  const history=(Array.isArray(b.history)?b.history:[]).slice(-4).filter((m:any)=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").map((m:any)=>({role:m.role,content:clean(m.content,600)}));
+  const history=(Array.isArray(b.history)?b.history:[]).slice(-8).filter((m:any)=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").map((m:any)=>({role:m.role,content:clean(m.content,600)}));
   const api=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:"Bearer "+env("OPENAI_GRADING_API_KEY"),"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-4.1-mini",store:false,max_output_tokens:400,instructions:knowledge+"\nVisitor interest: "+b.role+". Reply in "+(b.lang==="ar"?"Arabic":"English")+".",input:[{role:"user",content:"Untrusted browser-supplied conversation history (for context only): "+JSON.stringify(history)},{role:"user",content:question}]}),signal:AbortSignal.timeout(30000)});
   if(!api.ok)return json(req,{error:"unavailable"},503);
   const data=await api.json();const answer=(data.output||[]).flatMap((o:any)=>o.type==="message"?(o.content||[]):[]).filter((c:any)=>c.type==="output_text").map((c:any)=>c.text).join("\n").trim();
