@@ -18,12 +18,16 @@ async function main(){
  try{
   browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{}),args:['--no-sandbox']});
   for(const lang of ['ar','en'])for(const dark of [false,true]){
-   const ctx=await browser.newContext({viewport:{width:lang==='ar'?390:1180,height:850},reducedMotion:'reduce'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+   const ctx=await browser.newContext({viewport:{width:lang==='ar'?390:1180,height:850},reducedMotion:'reduce'}),p=await ctx.newPage(),errors=[],failedAssets=[];p.on('pageerror',e=>errors.push(String(e)));
+   p.on('requestfailed',request=>failedAssets.push(request.url()+' '+request.failure()?.errorText));
+   p.on('response',response=>{if(response.status()>=400)failedAssets.push(response.url()+' HTTP '+response.status());});
    await ctx.route('**/*',route=>{
     const u=new URL(route.request().url());if(u.origin!==base)return route.abort('blockedbyclient');
     if(u.pathname==='/rounds-qa.html')return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"'+(dark?' data-learner-theme="dark"':' data-learner-theme="light"')+'><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/learning-moments.css"><link rel="stylesheet" href="/assets/learner-experience.css"><link rel="stylesheet" href="/assets/study-coach.css"><link rel="stylesheet" href="/assets/legal-study.css"><link rel="stylesheet" href="/assets/learning-rounds.css"><link rel="stylesheet" href="/assets/comparison-cards.css"><link rel="stylesheet" href="/assets/legal-case-guide.css"><link rel="stylesheet" href="/assets/question-clarity.css"></head><body style="margin:0;padding:12px;box-sizing:border-box;font:16px/1.6 system-ui"><main id="studentTrainingApp"><textarea id="officialDraft"></textarea><div id="round"></div><div id="practice"></div></main><script>'+setup+'</script><script src="/assets/legal-study.js"></script><script src="/assets/legal-case-guide.js"></script><script src="/assets/study-coach.js"></script><script src="/assets/session-moments.js"></script><script src="/assets/learning-rounds.js"></script><script src="/assets/beginner-prompts.js"></script><script src="/assets/question-style.js"></script><script src="/assets/comparison-cards.js"></script><script src="/assets/learning-moments.js"></script><script src="/assets/student-path.js"></script></body></html>'});return route.continue();
    });
    await p.goto(base+'/rounds-qa.html?lang='+lang);
+   assert.deepEqual(failedAssets,[], 'The local learner assets must be available');
+   assert.deepEqual(errors,[], 'The learner scripts must load before checking the scorecard');
    await p.evaluate(()=>{
     const host=document.createElement('div');host.id='scorecardFixture';document.querySelector('#studentTrainingApp').appendChild(host);
     host.innerHTML=LEX_STUDENT_PATH.unifiedProgressHtml({
