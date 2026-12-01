@@ -274,6 +274,8 @@ async function boot(){
  function reportError(e){show("<p role='alert'>"+t("تعذر تحميل تدريبك الآن. تحقق من اتصالك ثم حاول مجددًا، أو سجّل الدخول إلى حسابك. ","Your training could not be loaded. Check your connection and try again, or sign in to your account. ")+"</p><a href='student-login"+(lang()==="en"?"-en":"")+".html'>"+t("دخول الطالب","Sign in")+"</a>");}
  show("<p role='status'>"+t("جارٍ تحميل تدريبك المحفوظ...","Loading your saved training...")+"</p>");
  try{
+  var scopeProfile=await cloud.requireStudent();
+  if(scopeProfile.country_code!=="qa"){root.location.replace("scoped-student.html?lang="+lang());return;}
   var uid=await root.LEX_OFFICIAL_DIAGNOSTIC.identity(cloud);
   // The real authenticated profile is the only source for the personalized wait screen.
   var learnerDisplayName="";
