@@ -21,7 +21,7 @@ export function countryRoute(country){
  throw Error("country_selection_required");
 }
 
-export (rows,lang)=>rows.map(([skill,ar,en,oa,oe,correct,fa,fe])=>({skill,prompt:lang==="ar"?ar:en,options:lang==="ar"?oa:oe,correct,feedback:lang==="ar"?fa:fe}))
+export const asQuestions = (rows,lang)=>rows.map(([skill,ar,en,oa,oe,correct,fa,fe])=>({skill,prompt:lang==="ar"?ar:en,options:lang==="ar"?oa:oe,correct,feedback:lang==="ar"?fa:fe}))
 export const bank={
   "study": {
     "ar": "القاعدة القانونية عامة ومجردة: تخاطب الأشخاص بصفاتهم، والوقائع بأوصافها. القاعدة الآمرة لا يجوز الاتفاق على مخالفتها، أما المكملة فتطبق عند عدم وجود اتفاق صحيح يخالفها. العرف يقوم على اعتياد سلوك والاعتقاد بإلزامه قانونًا.",
