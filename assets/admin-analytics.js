@@ -78,6 +78,10 @@ function render(d){
   b.onclick=()=>{var account=accounts.find(x=>x.id===b.dataset.accountSession);if(account)showSessions(account.id,account.display_name||account.username||"الحساب",0);};
  });
 }
+async function ambassadorUsage(){
+ var slot=document.createElement("section");slot.className="panel";slot.setAttribute("aria-label","السفير الذكي للمؤتمر");slot.textContent="جارٍ التحقق من استهلاك السفير الذكي…";report.prepend(slot);
+ try{var q=await LEX_CLOUD.db().rpc("lex_ambassador_admin_usage");if(q.error||!q.data||!Number.isInteger(q.data.used)||!Number.isInteger(q.data.daily_limit))throw Error("unavailable");var d=q.data;slot.innerHTML='<h2>السفير الذكي للمؤتمر — الإدارة فقط</h2><div class="analyticsKpis">'+metric("الطلبات المحتسبة اليوم",d.used,"تشمل محاولات API المحجوزة")+metric("الحد اليومي",d.daily_limit,"مستقل عن عداد تصحيح الطلاب")+metric("المتبقي",Math.max(0,d.daily_limit-d.used),"حتى بداية اليوم التالي UTC")+'</div><p class="hint">'+(d.enabled?"التشغيل مفعّل من إعدادات الإدارة":"التشغيل متوقف من إعدادات الإدارة")+' — الرصيد المالي مشترك مع خدمات الطلاب. لا يعرض العداد مبالغ الإنفاق الفعلية.</p>';}catch(_){slot.textContent="السفير الذكي: إحصاءات الاستهلاك غير متاحة أو لم تُفعّل بعد.";} 
+}
 async function load(){
  refresh.disabled=true;period.disabled=true;report.innerHTML="";status.textContent="جارٍ تحميل الإحصاءات…";
  try{
@@ -85,7 +89,7 @@ async function load(){
   if(!me||!["owner","admin"].includes(me.role)||me.active!==true)throw Error("FORBIDDEN");
   var r=await LEX_CLOUD.db().functions.invoke("admin-site-stats",{body:{days:Number(period.value),page:page}});
   if(r.error||!r.data?.ok)throw r.error||Error(r.data?.error||"unavailable");
-  render(r.data);status.textContent="آخر تحديث: "+date(r.data.until);
+  render(r.data);void ambassadorUsage();status.textContent="آخر تحديث: "+date(r.data.until);
  }catch(e){
   status.textContent=e.message==="FORBIDDEN"?"هذه الإحصاءات متاحة للمشرف المفوّض ومالك المنصة فقط.":"تعذر تحميل الإحصاءات. لا توجد أرقام مؤكدة لعرضها الآن؛ حاول التحديث.";
   report.innerHTML='<section class="panel"><a href="admin-login.html">تسجيل دخول المشرف</a></section>';
