@@ -25,7 +25,7 @@ function store(key,value){try{sessionStorage.setItem(key,value);return true;}cat
 function clear(){try{[KEY,GUIDE,"lexlearn-demo-v3-ar","lexlearn-demo-v3-en"].forEach(k=>sessionStorage.removeItem(k));}catch(_){}}
 function load(){
  if(!allowedEntries.includes(dest))return;
- const tag=doc.createElement("script");tag.src=dest+"?v=20261201.country1";tag.onerror=()=>{app.textContent=tr("تعذر تحميل الديمو. أعد تحميل الصفحة.","The demo could not load. Reload the page.");};doc.body.appendChild(tag);
+ const tag=doc.createElement("script");tag.src=dest+(new URL(script.src,location.href).search||"?v=20261201.country1");tag.onerror=()=>{app.textContent=tr("تعذر تحميل الديمو. أعد تحميل الصفحة.","The demo could not load. Reload the page.");};doc.body.appendChild(tag);
 }
 function changeControl(){
  const nav=doc.createElement("div");nav.style.cssText="max-width:900px;margin:12px auto;padding:0 16px;text-align:center";
