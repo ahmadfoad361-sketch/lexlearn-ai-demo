@@ -70,7 +70,7 @@ for(const page of pages){
  const full=path.join(out,page);let html=fs.readFileSync(full,"utf8");
  const stamp='<footer id="lexBuild" hidden aria-hidden="true">LexLearn build '+buildId+'</footer>';
  html=html.replace("</body>",stamp+"</body>");
- html=html.replace(/(assets\/[a-z0-9-]+\.(?:js|css))(?:\?v=[^"']*)?/g,"$1?v="+buildId);
+ html=html.replace(/(?<!data-entry=["'])(assets\/[a-z0-9-]+\.(?:js|css))(?:\?v=[^"']*)?/g,"$1?v="+buildId);
  fs.writeFileSync(full,html);
 }
 
@@ -174,7 +174,7 @@ for(const page of pages){
  if(!page.endsWith(".html"))continue;
  const full=path.join(out,page);
  let html=fs.readFileSync(full,"utf8");
- html=html.replace(/(assets\/[a-z0-9-]+\.(?:js|css))(?:\?v=[^"']*)?/g,"$1?v="+buildId);
+ html=html.replace(/(?<!data-entry=["'])(assets\/[a-z0-9-]+\.(?:js|css))(?:\?v=[^"']*)?/g,"$1?v="+buildId);
  fs.writeFileSync(full,html);
 }
 // Copy integrity is checked against source, not timestamps. A stale dist-site cannot pass.
@@ -251,11 +251,13 @@ console.log("LexLearn public build ready:",pages.length,"pages,",assets.length,"
 
 
 
+
 // Multi-country release integrity: direct demo entries must never bypass the selection gate.
 for(const required of ["scoped-student.html","assets/demo-country-gate.js","assets/scoped-student.js"]){
  if(!fs.existsSync(path.join(out,required)))throw new Error("Missing scoped demo artifact: "+required);
 }
 for(const [page,entry] of [["showcase.html","showcase.js"],["showcase-en.html","showcase-en.js"],["showcase-level1.html","program.js"],["showcase-level1-en.html","program-en.js"]]){
  const html=fs.readFileSync(path.join(out,page),"utf8");
- if(!html.includes("assets/demo-country-gate.js")||!html.includes('data-entry="assets/'+entry+'"')||new RegExp('src=["\\\']assets/'+entry.replace('.','\\.')+'(?:[?\\\"\\\'])').test(html))throw new Error("Demo gate integrity failed: "+page);
+ const scripts=Array.from(html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi),m=>m[1].split("?")[0]);
+ if(!scripts.includes("assets/demo-country-gate.js")||!html.includes('data-entry="assets/'+entry+'"')||scripts.includes("assets/"+entry))throw new Error("Demo gate integrity failed: "+page);
 }
