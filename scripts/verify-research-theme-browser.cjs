@@ -8,7 +8,8 @@ const root=path.resolve(__dirname,'..');
 function read(p){return fs.readFileSync(path.join(root,p),'utf8');}
 const html=read('student-path.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link\b[^>]*>/gi,t=>{const m=t.match(/href="([^"?]+)(?:\?[^"]*)?"/);return m&&m[1].endsWith('.css')?'<style>'+read(m[1])+'</style>':'';});
 const cloud=`window.fixture={tasks:[],name:'Fixture learner'};
-window.LEX_CLOUD={profile:async()=>({id:'fixture-only',role:'student',active:true,display_name:fixture.name}),getConsent:async(v,k)=>k!=='external_ai_grading',
+const fixtureProfile=async()=>({id:'fixture-only',role:'student',active:true,account_status:'active',country_code:'qa',display_name:fixture.name});
+window.LEX_CLOUD={profile:fixtureProfile,requireStudent:fixtureProfile,getConsent:async(v,k)=>k!=='external_ai_grading',
 db:()=>({auth:{getUser:async()=>({data:{user:{id:'fixture-only'}}})},from:table=>{const result={data:table==='enrollments'?{course_id:'qa-qu-lawc101-rights',status:'active'}:[]};const q={select:()=>q,eq:()=>q,gte:()=>q,lte:()=>q,order:()=>q,limit:async()=>result,maybeSingle:async()=>result};return q;}}),
 studentLifecycleRpc:async action=>action==='trainingOverview'?{allowed:true,unlocked:30,completed_count:0}:{allowed:true,tasks:fixture.tasks,saved:[],completed:false}};`;
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{}),args:['--no-sandbox']});let views=0;
