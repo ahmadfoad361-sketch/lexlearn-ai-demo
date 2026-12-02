@@ -52,3 +52,9 @@ html[lang="en"] .learningCycle .cycleChoices .choice{text-align:left;direction:l
   .learningCycle #cycleNext{width:100%;min-height:46px}
 }
 @media(prefers-reduced-motion:reduce){.learningCycle .cycleMeter i{transition:none}}
+
+/* Completion navigation keeps equal columns for every country and label. */
+@media(min-width:601px){
+ .learningCycle .demoActions.cycleCompleteActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+ .learningCycle .cycleCompleteActions .btn{width:100%;min-width:0}
+}
