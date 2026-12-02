@@ -1,0 +1,16 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),m=require("../assets/admin-subscriptions.js");
+const all=[{id:"a",faculty_id:"law",academic_year_index:1,semester:"1",title_ar:"مدخل القانون"},{id:"b",faculty_id:"law",academic_year_index:1,semester:"2",title_ar:"نظرية الحق"},{id:"c",faculty_id:"law",academic_year_index:2,semester:"1",title_ar:"القانون المدني"}];
+const one=m.filtered(all,{faculty:"law",year:"1",term:"1"});assert.deepEqual(one.map(x=>x.id),["a"]);
+assert.deepEqual(m.toggleVisible(["b","c"],one,true),["b","c","a"]);assert.deepEqual(m.toggleVisible(["a","b","c"],one,false),["b","c"]);
+assert.deepEqual(m.counts(["a","b","c"],one),{total:3,visible:1,hidden:2});
+assert.deepEqual(m.filtered(all,{search:"المدني"}).map(x=>x.id),["c"]);
+assert.throws(()=>m.payload({id:"s",revision:1},[],"active","2026-12-01T00:00:00Z",null));
+assert.throws(()=>m.payload({id:"s",revision:1},["a"],"active","2026-12-02T00:00:00Z","2026-12-01T00:00:00Z"));
+const req=m.payload({id:"s",revision:3},["b","a","a"],"paused","2026-12-01T00:00:00Z",null);assert.deepEqual(req.offering_ids,["a","b"]);assert.equal(req.expected_revision,3);
+const css=fs.readFileSync("assets/admin-subscriptions.css","utf8"),html=fs.readFileSync("admin-subscriptions.html","utf8"),js=fs.readFileSync("assets/admin-subscriptions.js","utf8");
+assert.ok(css.includes("--sub-surface:#111d31")&&css.includes("--sub-surface:#f9f4ef")&&css.includes('html[data-learner-theme="dark"] .adminSubscriptionLink'));
+assert.ok(html.includes('id="subControls" disabled')&&js.includes("profile()")&&js.includes('p.account_status!=="active"')&&js.includes('mode!=="staging"'));
+assert.ok(!js.includes("localStorage.setItem")&&!js.includes("sessionStorage.setItem"));
+assert.ok(fs.readFileSync("assets/admin-cloud.js","utf8").includes('href="admin-subscriptions.html"'));
+console.log("PASS: cascaded filtering, hidden selections preserved, dates/revision, inverse themes, admin and staging guards.");

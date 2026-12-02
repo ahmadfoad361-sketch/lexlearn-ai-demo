@@ -122,7 +122,7 @@ function shell(body){
  '<a href="pilot-review.html">مراجعة التدريب</a>'+
  '<button type="button" id="openAnalytics">حضور الطلاب والأساتذة</button>'+
  '<a href="demo-supervisor.html">نتائج الديمو</a></div></details>'+
- '<details class="adminNavGroup" '+(state.tab==="audit"?"open":"")+'><summary>إدارة المنصة</summary><div class="adminNavItems">'+
+ '<a class="adminSubscriptionLink" href="admin-subscriptions.html"><span aria-hidden="true">▣</span> الاشتراكات</a>'+'<details class="adminNavGroup" '+(state.tab==="audit"?"open":"")+'><summary>إدارة المنصة</summary><div class="adminNavItems">'+
  '<button data-tab="audit" class="'+(state.tab==="audit"?"active":"")+'">سجل العمليات</button>'+
  '<a href="references.html">تغذية الذكاء الاصطناعي</a>'+
  '<a href="admin-research.html">مختبر الأبحاث والأسئلة التكيفية</a></div></details></nav>'+

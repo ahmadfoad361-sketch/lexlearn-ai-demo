@@ -1,0 +1,27 @@
+name: Subscription editor QA (no production access)
+on:
+  push:
+    branches: ['preview/academic-subscriptions-20261202']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  editor:
+    if: github.ref == 'refs/heads/preview/academic-subscriptions-20261202'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify editor and existing admin syntax
+        run: |
+          node --check assets/admin-subscriptions.js
+          node --check assets/admin-cloud.js
+          node scripts/verify-subscription-editor.cjs
+      - name: Build and verify public boundary without deployment
+        run: |
+          node scripts/build-public.js
+          node scripts/verify-public-links.cjs
+          node scripts/security-public-boundary.cjs
