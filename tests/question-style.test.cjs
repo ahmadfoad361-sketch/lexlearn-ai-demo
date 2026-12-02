@@ -356,3 +356,12 @@ test('Kuwait assessment includes server-backed reading and objective questions b
  assert.match(source,/if\(o\.phase==="baseline"&&!\["completed","legacy"\]\.includes\(objectiveStatus\.status\)\)/);
  assert.match(source,/لا تدخل هذه النسب في درجة الحفظ الحر/);
 });
+
+test('scoped assessment shares the Qatar diagnostic shell, theme assets and option styling',()=>{
+ const q=fs.readFileSync('diagnostic.html','utf8'),k=fs.readFileSync('scoped-student.html','utf8'),src=fs.readFileSync('assets/scoped-student.js','utf8');
+ for(const cls of ['diagnosticShell','diagHeader','diagBrand','diagLogo','diagBrandCopy','diagLinks','diagNotice','diagCard','diagFooter']){assert.ok(q.includes('class="'+cls+'"'),cls);assert.ok(k.includes('class="'+cls+'"'),cls);}
+ for(const css of ['diagnostic.css','question-clarity.css','learner-experience.css','learner-typography.css','legal-study.css','learning-moments.css']){assert.ok(q.includes('assets/'+css),css);assert.ok(k.includes('assets/'+css),css);}
+ assert.ok(k.includes('id="officialDiagnostic"'));
+ assert.match(src,/choice objectiveChoice/);assert.match(src,/diagProgressHeader/);assert.match(src,/diagProgressTrack/);assert.match(src,/diagProgressFill/);assert.match(src,/diagScoreCard/);
+ assert.doesNotMatch(k,/assets\/server-diagnostic\.js|assets\/official-diagnostic\.js/);
+});

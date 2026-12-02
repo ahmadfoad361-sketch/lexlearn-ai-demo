@@ -78,7 +78,7 @@ for(const page of pages){
 // student, university and supervisor views), without injecting it on home or /go.
 for(const page of pages){
   // Diagnostic has its own prominent student-account back link; do not duplicate it with a floating button.
-  if(!page.endsWith(".html") || ["index.html","index-en.html","go/index.html","diagnostic.html"].includes(page))continue;
+  if(!page.endsWith(".html") || ["index.html","index-en.html","go/index.html","diagnostic.html","scoped-student.html"].includes(page))continue;
   const full=path.join(out,page);
   let html=fs.readFileSync(full,"utf8");
   if(!html.includes("lexlearn-navigation.css")){
