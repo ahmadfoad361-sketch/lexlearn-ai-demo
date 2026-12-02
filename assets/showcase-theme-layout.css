@@ -8,6 +8,8 @@ html[data-learner-theme] #showcaseApp .stageCard{
 html[data-learner-theme] #showcaseApp .stageCard .btn.primary{
  border-width:1px;
  border-style:solid;
+ border-radius:13px;
+ min-height:48px;
 }
 html[data-learner-theme] #showcaseApp .legalStudyArticle{
  padding:clamp(1rem,3vw,1.5rem);
