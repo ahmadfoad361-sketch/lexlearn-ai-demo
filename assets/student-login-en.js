@@ -25,12 +25,12 @@ async function login(u,p){
   if(window.LEX_CLOUD&&LEX_CLOUD.isConfigured&&LEX_CLOUD.isConfigured()){
     try{
       var cloud=await LEX_CLOUD.signInStudent(u,p),pr=cloud.profile;
-      var chosen=ENTRY_COUNTRY==="qa"?"qa":(pr.country_code||null);
+      var chosen=pr.country_code||null;
       localStorage.setItem(SESSION,JSON.stringify({
         studentId:pr.id,name:pr.display_name,username:pr.username,
         country:chosen,cloud:true,at:Date.now()
       }));
-      if(ENTRY_COUNTRY==="qa")localStorage.setItem("lexlearn_country_setup_v2_rights_"+pr.id,"true");
+      if(chosen==="qa")localStorage.setItem("lexlearn_country_setup_v2_rights_"+pr.id,"true");
       location.href="student-en.html";return;
     }catch(e){
       if(isRateLimited(e)){

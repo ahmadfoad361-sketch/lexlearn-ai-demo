@@ -58,6 +58,7 @@ async function identity(cloud){
  var u=await c.auth.getUser();if(u.error||!u.data||!u.data.user)throw new Error("not_authenticated");
  var profile=await cloud.profile();
  if(!profile||profile.role!=="student"||profile.active===false||profile.id!==u.data.user.id)throw new Error("student_account_not_active");
+ if(profile.country_code!=="qa")throw new Error("course_country_mismatch");
  var e=await c.from("enrollments").select("course_id,status").eq("user_id",u.data.user.id).eq("course_id",COURSE_DB_ID).eq("status","active").maybeSingle();
  if(e.error)throw e.error;if(!e.data)throw new Error("not_enrolled_in_this_course");
  var consent=await cloud.getConsent("2026-10-06-v1","learning_data");

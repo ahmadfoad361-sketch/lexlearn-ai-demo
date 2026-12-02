@@ -4,7 +4,7 @@ fs.rmSync(out,{recursive:true,force:true});
 fs.mkdirSync(path.join(out,"assets"),{recursive:true});
 
 const pages=[
-  "index.html","conference.html","go/index.html","showcase.html","showcase-level1.html","program.html","diagnostic.html","student-practice.html","student-path.html","student-research-pilot.html","student-profile.html","student-glossary.html","student-future.html","admin-glossaries.html",
+  "index.html","conference.html","go/index.html","showcase.html","showcase-level1.html","program.html","diagnostic.html","student-practice.html","student-path.html","student-research-pilot.html","scoped-student.html","student-profile.html","student-glossary.html","student-future.html","admin-glossaries.html",
   "index-en.html","showcase-en.html","showcase-level1-en.html","program-en.html",
   "student-login.html","student-register.html","student.html","student-login-en.html","student-register-en.html","student-en.html",
   "admin-login.html","admin.html","admin-career-audio.html","admin-bulk.html","admin-archive.html","admin-instructors.html","admin-analytics.html","admin-progress.html","admin-research.html","instructor-login.html","instructor.html","references.html","lexlearn-grading-console.html","demo-supervisor.html","pilot-review.html","pilot-qa.html",
@@ -20,7 +20,7 @@ const assets=["learning-experience-admin.js","learning-rounds.js","learning-roun
   "v9-law.css","v9-law-content.js","v9-law.js",
   "adaptive-engine.js","learning-quality.js","pilot-learning.js","pilot-review.js","pilot-qa.js","quality.css",
   "showcase-film.css","demo/lexlearn-demo-en-20261125-v2.mp4","demo/lexlearn-demo-en-20261125-v2.vtt","demo/lexlearn-demo-en-20261125-v2-poster.jpg",
-  "analysis-faces.svg","student-demo-guard.js","showcase-recall.js","showcase.css","showcase-learning-cycle.css","showcase-learning-cycle.js","showcase.js","showcase-en.js",
+  "analysis-faces.svg","demo-country-gate.js","scoped-student.js","student-demo-guard.js","showcase-recall.js","showcase.css","showcase-learning-cycle.css","showcase-learning-cycle.js","showcase.js","showcase-en.js",
   "program.css","program.js","program-en.js","diagnostic.css","legal-study.js","legal-study.css","learning-moments.js","learning-moments.css","beginner-prompts.js","question-style.js","comparison-cards.js","comparison-cards.css","question-clarity.css","official-diagnostic.js","server-diagnostic.js","official-level-one.js","student-practice.js","student-path.js","legal-case-guide.js","legal-case-guide.css",
   "portal.css","register.css","auth-controls.js","student-register.js","student-login.js","student-login-en.js","admin-login-v2.js",
   "student.css","student.js","student-en.js",
@@ -70,7 +70,7 @@ for(const page of pages){
  const full=path.join(out,page);let html=fs.readFileSync(full,"utf8");
  const stamp='<footer id="lexBuild" hidden aria-hidden="true">LexLearn build '+buildId+'</footer>';
  html=html.replace("</body>",stamp+"</body>");
- html=html.replace(/(assets\/[a-z0-9-]+\.(?:js|css))(?:\?v=[^"']*)?/g,"$1?v="+buildId);
+ html=html.replace(/(?<!data-entry=["'])(assets\/[a-z0-9-]+\.(?:js|css))(?:\?v=[^"']*)?/g,"$1?v="+buildId);
  fs.writeFileSync(full,html);
 }
 
@@ -174,7 +174,7 @@ for(const page of pages){
  if(!page.endsWith(".html"))continue;
  const full=path.join(out,page);
  let html=fs.readFileSync(full,"utf8");
- html=html.replace(/(assets\/[a-z0-9-]+\.(?:js|css))(?:\?v=[^"']*)?/g,"$1?v="+buildId);
+ html=html.replace(/(?<!data-entry=["'])(assets\/[a-z0-9-]+\.(?:js|css))(?:\?v=[^"']*)?/g,"$1?v="+buildId);
  fs.writeFileSync(full,html);
 }
 // Copy integrity is checked against source, not timestamps. A stale dist-site cannot pass.
@@ -250,3 +250,14 @@ console.log("LexLearn public build ready:",pages.length,"pages,",assets.length,"
 
 
 
+
+
+// Multi-country release integrity: direct demo entries must never bypass the selection gate.
+for(const required of ["scoped-student.html","assets/demo-country-gate.js","assets/scoped-student.js"]){
+ if(!fs.existsSync(path.join(out,required)))throw new Error("Missing scoped demo artifact: "+required);
+}
+for(const [page,entry] of [["showcase.html","showcase.js"],["showcase-en.html","showcase-en.js"],["showcase-level1.html","program.js"],["showcase-level1-en.html","program-en.js"]]){
+ const html=fs.readFileSync(path.join(out,page),"utf8");
+ const scripts=Array.from(html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi),m=>m[1].split("?")[0]);
+ if(!scripts.includes("assets/demo-country-gate.js")||!html.includes('data-entry="assets/'+entry+'"')||scripts.includes("assets/"+entry))throw new Error("Demo gate integrity failed: "+page);
+}

@@ -4,8 +4,8 @@
 var APP=document.getElementById("studentApp");
 var SESSION_KEY="lexlearn_student_session";
 var STUDENTS_KEY="lexlearn_students_v2";
-var COUNTRIES={qa:"Qatar",eg:"Egypt",sa:"Saudi Arabia",ae:"UAE",other:"Other country"};
-function countryLabel(code){return COUNTRIES[code]||COUNTRIES.qa;}
+var COUNTRIES={kw:"Kuwait",qa:"Qatar",eg:"Egypt",sa:"Saudi Arabia",ae:"UAE",other:"Other country"};
+function countryLabel(code){return COUNTRIES[code]||"Country not specified";}
 function countryOptions(selected){
   return Object.keys(COUNTRIES).map(function(code){
     return "<option value='"+code+"' "+(code===selected?"selected":"")+">"+COUNTRIES[code]+"</option>";
@@ -337,12 +337,14 @@ async function boot(){
   if(session.cloud&&window.LEX_CLOUD&&LEX_CLOUD.isConfigured&&LEX_CLOUD.isConfigured()){
     try{
       var cloudProfile=await LEX_CLOUD.requireStudent();
+      if(cloudProfile.country_code!=="qa"){location.replace("scoped-student.html?lang=en");return;}
+      // Qatar account country was verified by Auth; no profile-country rewrite.
       // Never compare Auth to a stale locally cached account or reuse another student's state.
       student={id:cloudProfile.id,cloud:true,active:true};
       session={studentId:cloudProfile.id,name:cloudProfile.display_name,username:cloudProfile.username,country:cloudProfile.country_code,cloud:true,at:Date.now()};
       write(SESSION_KEY,session);
       COUNTRY_SETUP_KEY="lexlearn_country_setup_v2_rights_"+student.id;
-      countrySetupDone=read(COUNTRY_SETUP_KEY,false)===true;
+      countrySetupDone=true;
       var consent=await LEX_CLOUD.getConsent(CONSENT_VERSION,"learning_data");
       consentOk=!!consent;
       if(cloudProfile){

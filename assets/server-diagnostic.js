@@ -99,6 +99,8 @@ async function startUI(){
  render("<p role='status'>"+tr("جارٍ تحميل تقييمك…","Loading your assessment…")+"</p>");
  var student,studentName;
  try{
+  var scopeProfile=await cloud.requireStudent();
+  if(scopeProfile.country_code!=="qa"){root.location.replace("scoped-student.html?lang="+lang());return;}
   student=await D.identity(cloud);
   var profile=await cloud.profile();studentName=profile.display_name||profile.username||student;
   var header=root.document.querySelector("header");

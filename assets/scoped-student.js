@@ -1,0 +1,72 @@
+(function(root){
+"use strict";
+const STAGE="https://htctvnznmimylwvtwtnv.supabase.co";
+function routeDecision(profile,config,route){
+ if(!profile||profile.role!=="student"||profile.active!==true||profile.account_status!=="active")return "sign_in";
+ if(profile.country_code==="qa")return "legacy_qa";
+ if(!profile.country_code||profile.country_code==="other")return "country_required";
+ if(profile.must_change_password===true)return "password_required";
+ if(config?.supabaseUrl!==STAGE||config?.mode!=="staging")return "course_not_released";
+ if(!route)return "resolve";
+ if(route.status!=="route_identified_requires_lifecycle")return route.status||"course_not_released";
+ if(!route.course||route.course.country_code!==profile.country_code||typeof route.course.course_id!=="string"||!route.course.course_id)return "scope_mismatch";
+ return "open";
+}
+// A confirmed server save is distinct from a subsequent view refresh.
+async function saveAndRefresh(save,refresh,onSaved){
+ let response;
+ try{response=await save();if(!response?.response_id)return "unconfirmed";}catch{return "unconfirmed";}
+ onSaved();
+ try{await refresh();return "saved";}catch{return "saved_refresh_failed";}
+}
+if(typeof module==="object"&&module.exports)module.exports={routeDecision,saveAndRefresh};
+if(!root?.document)return;
+const doc=root.document,app=doc.getElementById("scopedApp"),en=new URLSearchParams(root.location.search).get("lang")==="en",lang=en?"en":"ar",t=(ar,eng)=>en?eng:ar;
+doc.documentElement.lang=lang;doc.documentElement.dir=en?"ltr":"rtl";doc.title=t("LexLearn — مسار الطالب","LexLearn — Student pathway");
+const sw=doc.getElementById("switchLang");sw.href="?lang="+(en?"ar":"en");sw.textContent=t("English","العربية");
+const logout=doc.getElementById("logout");logout.textContent=t("تسجيل الخروج","Sign out");
+let cloud=root.LEX_CLOUD,db=null,profile=null,course=null,activeRun=null,busy=false,drafts=new Map();
+function el(tag,txt,cls){const x=doc.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x;}
+function link(href,txt){const x=el("a",txt);x.href=href;return x;}
+function btn(txt,fn){const x=el("button",txt);x.type="button";x.onclick=fn;return x;}
+function replace(...nodes){app.replaceChildren(...nodes);}
+function notice(code){const messages={
+ sign_in:[ "سجّل الدخول إلى حساب الطالب.","Sign in to your student account."],
+ country_required:["يجب تحديد الدولة والكلية في حسابك أولًا. راجع المشرف.","Your country and faculty must be specified in your account. Contact the supervisor."],
+ password_required:["يلزم استكمال تغيير كلمة المرور قبل بدء التدريب. تواصل مع المشرف إذا تعذر ذلك.","Change your password before training. Contact the supervisor if necessary."],
+ enrollment_required:["لم يتم إسناد المقرر إلى حسابك بعد.","This course has not been assigned to your account yet."],
+ faculty_details_required:["بيانات الجامعة والكلية والسنة الدراسية غير مكتملة.","University, faculty and year details are incomplete."],
+ scope_mismatch:["تعذر التحقق من تطابق المقرر مع دولة حسابك.","The course could not be matched to your account country."],
+ no_verified_faculty_course:["لا يوجد مقرر معتمد مطابق لبيانات كليتك حتى الآن.","No verified course matches your faculty yet."],
+ ambiguous_faculty_course:["يوجد تعارض في تحديد المقرر. راجع المشرف.","Course selection is ambiguous. Contact the supervisor."],
+ course_not_released:["المسار الخاص بدولتك قيد المراجعة والإعداد. لن تُعرض عليك أسئلة دولة أخرى.","Your country's pathway is under review. Questions from another country will not be shown."],
+ access_or_release_blocked:["المسار غير متاح لحسابك حاليًا. راجع المشرف للتحقق من التسجيل والاعتماد.","This pathway is not available to your account. Ask the supervisor to verify enrollment and release."],
+ temporarily_unavailable:["تعذر التحقق من المسار. لا تُفقد الإجابات المحفوظة.","Pathway verification failed. Saved answers are not lost."]
+ };const m=messages[code]||messages.course_not_released;
+ replace(el("h1",t("مسارك القانوني","Your legal pathway")),el("p",t(m[0],m[1]),"status"),link(en?"student-login-en.html":"student-login.html",t("تسجيل الدخول","Sign in")));
+}
+async function invoke(name,body){const r=await db.functions.invoke(name,{body});if(r.error)throw Error("temporarily_unavailable");if(!r.data||typeof r.data!=="object")throw Error("temporarily_unavailable");return r.data;}
+const AI_NOTICE="lexlearn-ai-grading-v1",AI_TYPE="external_ai_grading";
+function consentAction(label,accepted,after){const button=btn(label,async()=>{if(busy)return;busy=true;button.disabled=true;try{const saved=await cloud.recordConsent(AI_NOTICE,AI_TYPE,accepted);if(!saved||saved.accepted!==accepted||saved.notice_version!==AI_NOTICE)throw Error("consent_not_saved");busy=false;await after();}catch{busy=false;button.disabled=false;app.appendChild(el("p",t("تعذر حفظ قرارك. أعد المحاولة.","Your decision could not be saved. Please retry."),"status"));}});return button;}
+function showConsent(){replace(el("h1",t("موافقتك على التصحيح الذكي","Your consent to AI grading")),el("p",t("يستخدم LexLearn خدمة OpenAI لتقييم نص إجابتك ومعايير السؤال. لا نرسل اسم حسابك أو بريده أو رقم هاتفه ضمن طلب التصحيح. تجنب كتابة أي بيانات شخصية في إجاباتك. تحفظ إجاباتك ونتائجك وفق سياسة الخصوصية، والتقدير مبدئي وليس درجة جامعية معتمدة.","LexLearn uses OpenAI to assess your answer text against the task rubric. Your account name, email and phone are not included in the grading request. Do not include personal details in your answers. Answers and results are stored under the privacy policy; estimates are preliminary, not accredited grades.")),el("p",t("الموافقة اختيارية؛ عدم الموافقة أو سحبها يوقف إرسال إجابات جديدة للتصحيح الذكي، دون حذف ما سبق حفظه. ويمكن مراجعة المشرف بشأن البدائل المتاحة.","Consent is optional. Refusal or withdrawal stops new AI grading submissions without deleting previously saved work. Ask your supervisor about available alternatives.")),link(en?"privacy-en.html":"privacy.html",t("سياسة الخصوصية","Privacy policy")),consentAction(t("أوافق على التصحيح الذكي","I consent to AI grading"),true,async()=>{await startWithConsent();}),consentAction(t("لا أوافق","I do not consent"),false,async()=>{showConsentDeclined();}));}
+function showConsentDeclined(){replace(el("h1",t("التصحيح الذكي متوقف","AI grading paused")),el("p",t("تم حفظ قرارك. لن يبدأ تصحيح جديد دون موافقتك؛ راجع المشرف بشأن البدائل.","Your decision was saved. No new AI grading will start without your consent; ask your supervisor about alternatives.")),btn(t("مراجعة خيارات الموافقة","Review consent options"),showConsent));}
+async function startWithConsent(){if(!await cloud.getConsent(AI_NOTICE,AI_TYPE)){showConsent();return;}await open();}
+async function open(){const o=await invoke("lexlearn-scoped-student-v1",{action:"open",course_id:course.course_id});if(!o.course||o.course.id!==course.course_id||o.course.country_code!==profile.country_code||!Array.isArray(o.tasks))throw Error("scope_mismatch");activeRun=o;render(o);}
+function render(o){const phase={baseline:t("التشخيص الأولي","Baseline assessment"),training:t("التدريب التكيفي","Adaptive training"),post:t("التقييم النهائي","Final assessment"),completed:t("اكتمل المسار","Pathway complete")}[o.phase];if(!phase){notice("temporarily_unavailable");return;}
+ replace(el("h1",course.title_ar),el("p",t("المقرر ","Course ")+course.course_code+" · "+course.university+" · "+course.faculty,"meta"),el("h2",phase+(o.session?" · "+t("جلسة ","Session ")+o.session:"")));
+ app.appendChild(el("p",t("التقدير تعليمي مبدئي وليس درجة جامعية معتمدة.","Learning estimates are preliminary, not accredited university grades."),"meta"));
+ const estimates=o.skill_estimates||{};
+ const skills=el("section",undefined,"status");
+ for(const [dim,label] of [["recall",t("الحفظ","Recall")],["understanding",t("الفهم","Understanding")]]){const v=estimates[dim]||{};const value=o.phase==="completed"?v.final:v.current;const row=el("p",label+": "+(Number.isFinite(value)?value+"%":t("لم يكتمل القياس","Not yet measured")));skills.appendChild(row);}
+ skills.appendChild(el("p",t("الدرجات الحالية مبنية على آخر الإجابات المصححة؛ لا تعني وحدها نسبة تحسن علمية معتمدة.","Current estimates use recent graded answers; they are not a validated measure of learning gain."),"meta"));
+ app.appendChild(skills);app.appendChild(consentAction(t("سحب الموافقة على التصحيح الذكي","Withdraw AI grading consent"),false,async()=>{showConsentDeclined();}));
+ if(o.phase==="completed"){app.appendChild(el("p",t("أتممت مراحل المسار.","You completed the pathway."),"status"));return;}
+ for(const task of o.tasks){const box=el("section",undefined,"task");box.appendChild(el("p",t("المهمة ","Task ")+task.slot,"meta"));box.appendChild(el("p",task.prompt_ar));
+ if(task.status==="unanswered"){const input=el("textarea");const draftKey=o.run_id+":"+o.phase+":"+task.slot;input.value=drafts.get(draftKey)||"";input.oninput=()=>drafts.set(draftKey,input.value);input.maxLength=4000;input.setAttribute("aria-label",t("إجابتك عن المهمة ","Answer to task ")+task.slot);const message=el("p",undefined,"meta");const submit=btn(t("حفظ الإجابة","Save answer"),async()=>{if(busy)return;const answer=input.value.trim();if(!answer){message.textContent=t("اكتب إجابتك أولًا.","Enter your answer first.");return;}busy=true;submit.disabled=true;let outcome="unconfirmed";try{outcome=await saveAndRefresh(()=>invoke("lexlearn-scoped-student-v1",{action:"submit",course_id:course.course_id,run_id:o.run_id,phase:o.phase,slot:task.slot,answer}),open,()=>{drafts.delete(draftKey);input.disabled=true;message.textContent=t("تم حفظ الإجابة.","Answer saved.");});if(outcome==="unconfirmed")message.textContent=t("تعذر تأكيد الحفظ. أعد المحاولة بنفس الإجابة.","Save could not be confirmed. Retry with the same answer.");if(outcome==="saved_refresh_failed")message.textContent=t("تم حفظ الإجابة، لكن تعذر تحديث الشاشة. استخدم تحديث حالة التصحيح دون إعادة الإرسال.","Your answer was saved, but the view could not refresh. Refresh grading status instead of resubmitting.");}finally{busy=false;submit.disabled=outcome!=="unconfirmed";}});box.append(input,submit,message);}
+ else{const status=task.status==="graded"?(Number.isFinite(task.score)?t("تم التصحيح: ","Graded: ")+task.score+"%":t("تم تقييم الإجابة. تظهر النتيجة بعد اكتمال المرحلة.","Answer assessed. Results appear after the stage is complete.")):task.status==="review_required"?t("تحتاج الإجابة إلى مراجعة.","Answer needs review."):t("الإجابة محفوظة وتنتظر التصحيح.","Answer saved; awaiting grading.");box.appendChild(el("p",status,"status"));const note=en?task.feedback_en:task.feedback_ar;if(o.phase==="training"&&typeof note==="string"&&note.trim())box.appendChild(el("p",note));}
+ app.appendChild(box);}
+ app.appendChild(btn(t("تحديث حالة التصحيح","Refresh grading status"),async()=>{if(busy)return;busy=true;try{await open();}catch{notice("temporarily_unavailable");}finally{busy=false;}}));
+}
+async function boot(){try{if(!cloud?.isConfigured?.()){notice("sign_in");return;}db=cloud.db();profile=await cloud.requireStudent();logout.hidden=false;logout.onclick=async()=>{await cloud.clearStudentSession();root.location.replace(en?"student-login-en.html":"student-login.html");};let d=routeDecision(profile,root.LEX_CONFIG,null);if(d==="legacy_qa"){root.location.replace(en?"student-en.html":"student.html");return;}if(d!=="resolve"){notice(d);return;}const route=await invoke("lexlearn-course-route-preview-v1",{});d=routeDecision(profile,root.LEX_CONFIG,route);if(d!=="open"){notice(d);return;}course=route.course;await startWithConsent();}catch(e){notice(e?.message==="scope_mismatch"?"scope_mismatch":cloud?.sessionFailure?.(e)?"sign_in":"temporarily_unavailable");}}
+boot();
+})(typeof window!=="undefined"?window:null);
