@@ -167,3 +167,12 @@ html{--id-bg:#f7f3ee;--id-panel:#fffdfa;--id-ink:#18253b;--id-muted:#526077;--id
 .identityCard > .cardFooter{flex-shrink:0}
 .cardPrintPage .identityCard > h2.cardName{line-height:1.4;padding:1px 0 2px}
 .cardPrintPage .identityCard > .cardNumber{margin:1mm 0 1mm!important}
+
+/* Compact QR and visible login — preserve the accepted brand and name. */
+.identityCard{height:auto;max-height:none;min-height:min-content;aspect-ratio:auto}
+.identityCard > *{flex-shrink:0}
+.identityCard > .cardQr{width:145px;max-width:82%;margin:5px auto 3px!important}
+.identityCard > p.cardLogin{display:block!important;position:static;visibility:visible;opacity:1;flex:0 0 auto;width:100%;height:auto;min-height:1.6em;max-height:none;box-sizing:border-box;overflow:visible;white-space:normal;overflow-wrap:anywhere;margin:3px 0 6px!important;color:#35415a!important;text-align:center}
+.identityCard > .cardLogin b{display:inline;white-space:normal;overflow-wrap:anywhere;color:#172641!important}
+.cardPrintPage .identityCard > .cardQr{width:35mm;max-width:35mm;margin:1mm auto .5mm!important}
+.cardPrintPage .identityCard > p.cardLogin{margin:.5mm 0 1mm!important}
