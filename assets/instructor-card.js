@@ -40,7 +40,7 @@ function print(p){
  popup.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LexLearn — بطاقة أستاذ الجامعة</title><link rel="stylesheet" href="assets/student-identity.css"></head><body class="cardPrintPage"><div class="cardPrintToolbar"><button id="printFacultyCard">طباعة / حفظ PDF</button><p>مقاس البطاقة A6</p></div>'+card(p)+'</body></html>');
  popup.document.close();
  popup.document.getElementById("printFacultyCard").onclick=()=>{
-  const node=popup.document.querySelector(".identityCard");node.style.zoom="1";node.style.zoom=String(Math.min(1,525/node.scrollHeight));
+  
   popup.focus();popup.print();
  };
  popup.focus();

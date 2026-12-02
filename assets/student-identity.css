@@ -84,3 +84,45 @@ html{--id-bg:#f7f3ee;--id-panel:#fffdfa;--id-ink:#18253b;--id-muted:#526077;--id
 .identityCard .cardUniversityTextOnly strong{font:800 21px/1.5 Tahoma,Arial,sans-serif;color:#172641}
 .identityCard .cardUniversityTextOnly small{font:600 13px/1.5 Tahoma,Arial,sans-serif;color:#536078!important}
 @media(max-width:390px){.identityCard .cardUniversityTextOnly strong{font-size:19px}.identityCard .cardUniversityTextOnly small{font-size:12px}}
+
+/* Print-ready shared card: portrait A6, natural logo aspect ratio, generous readable width. */
+.profileColumns{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.cardPanel{padding-inline:clamp(12px,2.3vw,26px)}
+.identityCard{width:100%;max-width:440px;min-height:0;aspect-ratio:105/148;border-radius:20px;padding:0 20px 16px!important;box-sizing:border-box}
+.identityCard .cardTop{margin:0 -20px!important;padding:15px 12px 29px!important;gap:7px}
+.identityCard .cardBrandLine{display:flex;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:100%;box-sizing:border-box;padding:8px 15px;background:#f9f4ef;border:1px solid #d9c6a3;border-radius:13px;box-shadow:none}
+.identityCard .cardTop .cardLogoX{display:block;width:62px;height:auto;aspect-ratio:2048/1788;max-width:none;object-fit:contain;flex:0 0 auto;border-radius:0!important;filter:none!important;background:transparent!important}
+.identityCard .cardWordmark{background:transparent;box-shadow:none;padding:0;border-radius:0;font-size:32px;line-height:1.25}
+.identityCard .cardAvatar{box-sizing:border-box;width:72px;height:72px;margin:-22px auto 5px!important}
+.identityCard .cardName{margin:3px 0;min-height:0;font-size:23px}
+.identityCard .cardNameLong{font-size:19px}.identityCard .cardNameXL{font-size:16px}
+.identityCard .cardNumber{margin:0 0 3px}
+.identityCard .cardAffiliationCrestOnly{min-width:88px;min-height:88px;margin:7px auto 2px;padding:3px}
+.identityCard .cardAffiliationCrestOnly .cardUniversityMark,.identityCard .cardAffiliationCrestOnly .cardUniversityMarkLogo{width:82px;height:82px;min-width:82px;flex-basis:82px;border-radius:13px}
+.identityCard .cardAffiliation.cardAffiliationTextOnly{min-height:65px;margin:7px auto 2px;padding:6px 10px}
+.identityCard .cardUniversityTextOnly{gap:1px}
+.identityCard .cardFacultyStandalone,.identityCard .cardMeta,.identityCard .cardYear{margin:2px 0!important;line-height:1.5}
+.identityCard .cardQr{width:152px;margin:7px auto 3px!important;max-width:78%;flex:none}
+.identityCard .cardLogin{margin:3px 0 6px!important}
+.identityCard .cardFooter{padding-top:3px}
+@media(max-width:780px){.profileColumns{grid-template-columns:1fr}}
+@media(max-width:390px){.identityCard .cardTop .cardLogoX{width:48px;height:auto}.identityCard .cardBrandLine{padding:7px 9px;gap:8px}.identityCard .cardWordmark{font-size:26px}.identityCard{padding-inline:14px!important}.identityCard .cardTop{margin-inline:-14px!important}}
+.cardPrintPage .identityCard{width:101mm!important;max-width:101mm!important;min-height:144mm!important;aspect-ratio:auto;padding:0 5mm 3mm!important}
+.cardPrintPage .identityCard .cardTop{margin:0 -5mm!important;padding:3.5mm 3mm 7mm!important}
+.cardPrintPage .identityCard .cardLogoX{width:14mm!important;height:auto!important}
+.cardPrintPage .identityCard .cardBrandLine{gap:3mm;padding:2mm 3mm}
+.cardPrintPage .identityCard .cardWordmark{font-size:21pt}
+.cardPrintPage .identityCard .cardTop small{font-size:9pt}
+.cardPrintPage .identityCard .cardAvatar{width:16mm;height:16mm;margin:-5mm auto 1mm!important}
+.cardPrintPage .identityCard .cardName{font-size:16pt;line-height:1.3}
+.cardPrintPage .identityCard .cardNameLong{font-size:13pt}.cardPrintPage .identityCard .cardNameXL{font-size:11pt}
+.cardPrintPage .identityCard .cardNumber{font-size:11pt}
+.cardPrintPage .identityCard .cardAffiliationCrestOnly{min-width:22mm;min-height:22mm;margin:1.5mm auto .5mm}
+.cardPrintPage .identityCard .cardAffiliationCrestOnly .cardUniversityMark{width:20mm;height:20mm;min-width:20mm;flex-basis:20mm}
+.cardPrintPage .identityCard .cardAffiliation.cardAffiliationTextOnly{min-height:17mm;padding:1mm 2mm}
+.cardPrintPage .identityCard .cardUniversityTextOnly strong{font-size:15pt}.cardPrintPage .identityCard .cardUniversityTextOnly small{font-size:9pt}
+.cardPrintPage .identityCard .cardFacultyStandalone,.cardPrintPage .identityCard .cardMeta,.cardPrintPage .identityCard .cardYear{font-size:9pt}
+.cardPrintPage .identityCard .cardQr{width:35mm;max-width:35mm;padding:1mm;margin:1.5mm auto .5mm!important}
+.cardPrintPage .identityCard .cardLogin{font-size:8pt;margin:.5mm 0 1mm!important}
+.cardPrintPage .identityCard .cardFooter{font-size:7pt;line-height:1.4}
+@media print{.cardPrintPage .identityCard{margin:2mm auto 0!important;border-radius:4mm;box-shadow:none!important}.cardPrintPage,.cardPrintPage .identityCard,.cardPrintPage .identityCard *{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}}

@@ -6,21 +6,24 @@ async function create(p,cardApi){
  var api=cardApi||root.LEX_IDENTITY,brand=root.LEX_CARD_BRAND;
  if(!api.allowUnnumbered&&!api.number(p))throw Error('missing_number');
  if(document.fonts)await document.fonts.ready;
- var canvas=document.createElement('canvas');canvas.width=1050;canvas.height=1480;
- var c=canvas.getContext('2d');if(!c)throw Error('no_canvas');
+ var canvas=document.createElement('canvas');canvas.width=2100;canvas.height=2960;
+ var c=canvas.getContext('2d');if(!c)throw Error('no_canvas');c.scale(2,2);
  c.fillStyle='#fffaf2';c.fillRect(0,0,1050,1480);
  c.strokeStyle='#bda16a';c.lineWidth=5;c.strokeRect(15,15,1020,1450);
  var gradient=c.createLinearGradient(0,0,1050,285);
  gradient.addColorStop(0,'#111d31');gradient.addColorStop(1,'#273959');
  c.fillStyle=gradient;c.fillRect(18,18,1014,280);
- // Exact navy/burgundy LexLearn identity and the X artwork, also used in the HTML card.
- c.fillStyle='#f9f4ef';c.beginPath();c.roundRect(275,67,520,125,22);c.fill();
+ // Shared flat brand lockup. Never crop, distort or animate the approved X artwork.
  c.font='bold 70px Tahoma,Arial';c.textAlign='left';c.direction='ltr';
  var lex='Lex',learn='Learn',w1=c.measureText(lex).width,w2=c.measureText(learn).width;
- var tx=535-(w1+w2)/2;c.fillStyle='#142b5f';c.fillText(lex,tx,147);
- c.fillStyle='#8a1f39';c.fillText(learn,tx+w1,147);
  var logo=await image('assets/lexlearn-x-transparent.svg');
- c.drawImage(logo,205,82,85,85);
+ var naturalLogoW=logo.naturalWidth||2048,naturalLogoH=logo.naturalHeight||1788;
+ var logoScale=Math.min(130/naturalLogoW,110/naturalLogoH),logoW=naturalLogoW*logoScale,logoH=naturalLogoH*logoScale;
+ var lockupWidth=logoW+30+w1+w2,lockupLeft=525-lockupWidth/2;
+ c.fillStyle='#f9f4ef';c.beginPath();c.roundRect(lockupLeft-34,52,lockupWidth+68,150,24);c.fill();
+ c.drawImage(logo,lockupLeft,127-logoH/2,logoW,logoH);
+ var tx=lockupLeft+logoW+30;c.fillStyle='#142b5f';c.fillText(lex,tx,151);
+ c.fillStyle='#8a1f39';c.fillText(learn,tx+w1,151);
  c.textAlign='center';c.fillStyle='#f0d5a2';c.font='29px Tahoma,Arial';
  c.fillText(api.label||'بطاقة طالب · STUDENT',525,242,920);
  // Portrait or safe initial.
@@ -50,16 +53,16 @@ async function create(p,cardApi){
   fitted.lines.forEach(function(line){c.fillText(line,525,y,maxWidth);y+=lineHeight;});
   return y;
  }
- var y=496;
- y=draw(p.display_name||p.username||'',y,53,900,2,'#172641');
+ var y=470;
+ y=draw(p.display_name||p.username||'',y,46,900,2,'#172641');
  var number=api.number(p);
  if(number){c.direction='ltr';c.fillStyle='#8a1f39';c.font='bold 37px Tahoma,Arial';c.fillText(number,525,y+2);y+=52;}
- y=Math.max(635,y+12);
+ y=Math.max(590,y+8);
  // One primary institution per card; keep its mark beside the academic details.
- var panelTop=Math.max(650,y+12);
+ var panelTop=Math.max(602,y+8);
  // A standalone university crest. Do not print a second university name beside it.
  c.fillStyle='#f5f0e9';c.strokeStyle='#ded4bf';c.lineWidth=2;
- c.beginPath();c.roundRect(95,panelTop,860,170,23);c.fill();c.stroke();
+ c.beginPath();c.roundRect(95,panelTop,860,145,23);c.fill();c.stroke();
  var institutionLogo=brand&&brand.logo(p.university),logoReady=false;
  if(institutionLogo){
   try{
@@ -67,8 +70,8 @@ async function create(p,cardApi){
    // Fit entire emblem inside a square, never stretch a landscape wordmark.
    var naturalW=universityLogo.naturalWidth||universityLogo.width||1;
    var naturalH=universityLogo.naturalHeight||universityLogo.height||1;
-   var logoScale=Math.min(146/naturalW,146/naturalH);
-   c.drawImage(universityLogo,525-naturalW*logoScale/2,panelTop+12+(146-naturalH*logoScale)/2,
+   var logoScale=Math.min(120/naturalW,120/naturalH);
+   c.drawImage(universityLogo,525-naturalW*logoScale/2,panelTop+12+(120-naturalH*logoScale)/2,
      naturalW*logoScale,naturalH*logoScale);
    logoReady=true;
   }catch(_){}
@@ -76,26 +79,27 @@ async function create(p,cardApi){
  var universityText=brand?.universityText(p.university);
  if(!logoReady&&universityText){
   c.textAlign='center';c.direction='rtl';c.fillStyle='#172641';c.font='bold 45px Tahoma,Arial';
-  c.fillText(universityText.ar,525,panelTop+72,800);
+  c.fillText(universityText.ar,525,panelTop+60,800);
   c.direction='ltr';c.fillStyle='#536078';c.font='bold 31px Tahoma,Arial';
-  c.fillText(universityText.en,525,panelTop+121,800);
+  c.fillText(universityText.en,525,panelTop+108,800);
  }else if(!logoReady){
   c.fillStyle='#fff';c.strokeStyle='#c9b88e';
   c.beginPath();c.roundRect(465,panelTop+15,120,120,20);c.fill();c.stroke();
   c.direction='ltr';c.textAlign='center';c.fillStyle='#8a1f39';c.font='bold 31px Tahoma,Arial';
   c.fillText(brand?brand.initials(p.university):'UNI',525,panelTop+92,112);
  }
- y=panelTop+185;
+ y=panelTop+160;
  if(p.faculty)y=draw(p.faculty,y,26,900,1,'#536078')+8;
  if(p.academic_section)y=draw(p.academic_section,y,26,900,1,'#35415a')+12;
  if(p.year_label)y=draw(p.year_label,y,27,900,1,'#8a1f39')+12;
  var qr=root.qrcode(0,'M');root.qrcode.stringToBytes=root.qrcode.stringToBytesFuncs['UTF-8'];
  qr.addData(api.payload(p),'Byte');qr.make();
- var n=qr.getModuleCount(),module=Math.max(2,Math.floor(365/(n+8))),qrWidth=(n+8)*module,x=Math.round((1050-qrWidth)/2),top=Math.max(892,Math.min(y+12,940));
+ var n=qr.getModuleCount(),module=Math.max(2,Math.floor(320/(n+8))),qrWidth=(n+8)*module,x=Math.round((1050-qrWidth)/2),top=Math.max(900,y+12);
  c.fillStyle='#fff';c.fillRect(x,top,qrWidth,qrWidth);c.fillStyle='#000';
  for(var row=0;row<n;row++)for(var col=0;col<n;col++){
   if(qr.isDark(row,col))c.fillRect(x+(col+4)*module,top+(row+4)*module,module,module);
  }
+ if(top+qrWidth+80>1410)throw Error('card_content_exceeds_print_area');
  var login=String(p.username||'');
  if(login){
   c.direction='rtl';c.textAlign='center';c.fillStyle='#35415a';c.font='23px Tahoma,Arial';
@@ -108,7 +112,7 @@ async function create(p,cardApi){
  c.direction='ltr';c.font='bold 24px Tahoma,Arial';c.fillStyle='#142b5f';c.fillText('Lex',365,1440);
  c.fillStyle='#8a1f39';c.fillText('Learn',410,1440);
  var bytes=Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.95).split(',')[1]),function(v){return v.charCodeAt(0);});
- return pdf(bytes,1050,1480);
+ return pdf(bytes,canvas.width,canvas.height);
 }
 async function download(p){var blob=await create(p),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='LexLearn-'+root.LEX_IDENTITY.number(p)+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},30000);}
 root.LEX_CARD_PDF={create:create,download:download,encode:pdf};

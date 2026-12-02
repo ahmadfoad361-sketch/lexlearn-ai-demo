@@ -49,7 +49,7 @@ function wordmark(){
  return '<span class="cardWordmark" dir="ltr" lang="en"><span class="cardWordLex">Lex</span><span class="cardWordLearn">Learn</span></span>';
 }
 function brandHeader(roleLabel){
- return '<div class="cardTop"><div class="cardBrandLine"><img class="cardLogoX" src="assets/lexlearn-x-transparent.svg" alt="" />'+wordmark()+'</div><small>'+esc(roleLabel)+'</small></div>';
+ return '<div class="cardTop"><div class="cardBrandLine"><img class="cardLogoX" src="assets/lexlearn-x-transparent.svg" width="2048" height="1788" alt="" />'+wordmark()+'</div><small>'+esc(roleLabel)+'</small></div>';
 }
 function universityBlock(name,faculty){
  if(!name&&!faculty)return "";

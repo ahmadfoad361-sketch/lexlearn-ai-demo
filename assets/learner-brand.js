@@ -7,7 +7,7 @@ function enhance(){
   var a=document.createElement('a');a.className='learnerBrandHome';a.href=home;a.setAttribute('aria-label','LexLearn — '+(home==='index.html'?'الرئيسية':'Home'));el.parentNode.insertBefore(a,el);a.appendChild(el);
  });
  document.querySelectorAll('img[src*="lexlearn-logo"],img[src*="lexlearn-x-transparent"]').forEach(function(img){
-  if(img.closest('.lexIntro,[aria-hidden="true"],.learnerLogoOrbit'))return;
+  if(img.closest('.lexIntro,[aria-hidden="true"],.learnerLogoOrbit,.identityCard'))return;
   if(img.getAttribute('src').includes('lexlearn-logo.svg'))img.setAttribute('src','assets/lexlearn-x-transparent.svg');
   var parent=img.parentNode,orbit=document.createElement('span');orbit.className='learnerLogoOrbit';
   parent.insertBefore(orbit,img);orbit.appendChild(img);

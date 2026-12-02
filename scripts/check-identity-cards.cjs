@@ -75,3 +75,14 @@ assert.equal(ctx.window.LEX_CARD_BRAND.logo("جامعة الكويت"),"assets/u
 assert.match(ctx.window.LEX_CARD_BRAND.universityBlock("جامعة الكويت","كلية الحقوق"),/universityOfficialLogo/);
 delete ctx.window.LEX_UNIVERSITY_LOGOS;
 console.log("PASS branded student/faculty identity, selected university, QR username, no password, PDF payload");
+
+assert.match(source("assets/card-branding.js"),/width="2048" height="1788"/);
+assert.match(source("assets/learner-brand.js"),/learnerLogoOrbit,\.identityCard/);
+assert.match(source("assets/student-identity.css"),/max-width:440px/);
+assert.match(source("assets/student-identity.css"),/aspect-ratio:2048\/1788/);
+assert.match(source("assets/student-identity.css"),/print-color-adjust:exact!important/);
+assert.match(pdfSource,/canvas.width=2100;canvas.height=2960/);
+assert.match(pdfSource,/Math.min\(130\/naturalLogoW,110\/naturalLogoH\)/);
+assert.match(pdfSource,/return pdf\(bytes,canvas.width,canvas.height\)/);
+assert.doesNotMatch(source("assets/student-identity.js"),/style.zoom/);
+assert.doesNotMatch(source("assets/instructor-card.js"),/style.zoom/);
