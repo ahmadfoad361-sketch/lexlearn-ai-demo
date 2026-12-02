@@ -59,8 +59,7 @@ function updateButtons(){
  const bad=state.rows.some(r=>r.errors?.length);
  const consent=$("bulkTerms")?.checked===true;
  const d=group()?scope(group()):null;
- $("bulkCreate").disabled=state.running||!d||!d.university||!d.faculty||!d.year||!["qa","eg","sa","ae"].includes(d.country)||
-  d.course!=="qa-qu-lawc101-rights"||!state.batchId||!consent||!some||bad;
+ $("bulkCreate").disabled=state.running||!d||!d.university||!d.faculty||!d.year||!((d.country==="qa"&&d.course==="qa-qu-lawc101-rights")||(d.country==="kw"&&d.course==="kw-ku-law-104"&&d.university==="جامعة الكويت"&&d.faculty==="كلية الحقوق"&&["السنة الأولى","الفرقة الأولى","First Year","1"].includes(d.year)))||!state.batchId||!consent||!some||bad;
  $("bulkDownload").disabled=state.running||!state.rows.some(r=>r.status==="created");
  $("bulkRoster").disabled=state.running||!state.rows.some(r=>r.status==="created");
  $("bulkCohort").disabled=state.running;
@@ -219,7 +218,7 @@ async function submit(){
  if(!confirm("إنشاء "+todo.length+" حسابًا داخل "+group().name+"؟ بعد الإنشاء ستُعرض كلمات المرور الأولية لهذه الجلسة فقط."))return;
  state.running=true;state.downloaded=false;updateButtons();
  const g=group(),d=scope(g);let done=0;
- if(d.course!=="qa-qu-lawc101-rights"||!d.university||!d.faculty||!d.year||!["qa","eg","sa","ae"].includes(d.country)){
+ if(!((d.country==="qa"&&d.course==="qa-qu-lawc101-rights")||(d.country==="kw"&&d.course==="kw-ku-law-104"&&d.university==="جامعة الكويت"&&d.faculty==="كلية الحقوق"&&["السنة الأولى","الفرقة الأولى","First Year","1"].includes(d.year)))||!d.university||!d.faculty||!d.year){
   state.running=false;updateButtons();
   alert("المجموعة تفتقد بيانات أكاديمية موثقة (الدولة والجامعة والكلية والفرقة والمقرر) أو تستخدم مقررًا غير مدعوم؛ استكمل البيانات قبل الإنشاء.");
   return;
