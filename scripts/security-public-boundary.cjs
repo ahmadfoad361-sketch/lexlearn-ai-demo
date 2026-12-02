@@ -37,6 +37,7 @@ try{
 'scripts/verify-learning-rounds-browser.cjs','tests/learning-rounds.test.cjs','.github/workflows/learning-rounds-qa.yml',
 'scripts/verify-study-coach.cjs','scripts/verify-study-coach-browser.cjs','.github/workflows/study-coach-browser-qa.yml',
   '.github/workflows/pages.yml','.github/workflows/public-release-security.yml',
+  '.github/workflows/conference-ambassador-qa.yml','scripts/verify-conference-ambassador.cjs',
   'scripts/build-public.js','scripts/verify-observability.cjs','scripts/verify-observability-build.cjs','scripts/security-public-boundary.cjs','scripts/verify-public-links.cjs','scripts/check-identity-cards.cjs','scripts/verify-learning-intelligence.cjs','scripts/verify-student-session.cjs','scripts/verify-showcase-browser.cjs','scripts/verify-learner-extensions-browser.cjs','scripts/verify-research-theme-browser.cjs',
   '.github/workflows/showcase-browser-qa.yml',
   'README.md','AGENTS.md','.gitignore',

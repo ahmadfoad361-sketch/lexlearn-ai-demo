@@ -1,0 +1,45 @@
+name: Conference ambassador QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'conference.html'
+      - 'assets/conference-ambassador.js'
+      - 'assets/conference-ambassador.css'
+      - 'assets/admin-analytics.js'
+      - 'scripts/build-public.js'
+      - '.github/workflows/conference-ambassador-qa.yml'
+      - 'scripts/verify-conference-ambassador.cjs'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and enforce existing public security boundary
+        run: |
+          node --check assets/conference-ambassador.js
+          node --check assets/admin-analytics.js
+          node scripts/build-public.js
+          node scripts/security-public-boundary.cjs
+          node scripts/verify-public-links.cjs
+      - name: Install pinned test-only browser
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Test three visitor sections, bilingual responsive layout and mock conversation (no API spend)
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist-site >/tmp/lexlearn-amb-qa.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for attempt in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8765/conference.html && break || sleep 1; done
+          node scripts/verify-conference-ambassador.cjs
