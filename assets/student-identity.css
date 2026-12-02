@@ -129,8 +129,8 @@ html{--id-bg:#f7f3ee;--id-panel:#fffdfa;--id-ink:#18253b;--id-muted:#526077;--id
 
 /* Print identity: unboxed brand on navy and a neutral KU square. */
 .identityCard .cardBrandLine{background:transparent;border:0;border-radius:0;box-shadow:none;padding:8px 0}
-.identityCard .cardTop .cardLogoX{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)!important}
-.identityCard .cardWordLex,.identityCard .cardWordLearn{-webkit-text-stroke:1px #fff;paint-order:stroke fill}
+.identityCard .cardTop .cardLogoX{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.60))!important}
+.identityCard .cardWordLex,.identityCard .cardWordLearn{-webkit-text-stroke:0;text-shadow:0 0 1px rgba(255,255,255,.72),0 0 2.5px rgba(255,255,255,.30)}
 .identityCard .cardAffiliation.cardAffiliationKU{min-width:88px;min-height:88px;align-self:center;margin:7px auto 2px;padding:3px;background:transparent;border:0}
 .identityCard .cardAffiliationKU .cardUniversityKU{background:#fff;border:1px solid #bda16a;border-radius:12px;color:#172641;box-shadow:none}
 .identityCard .cardAffiliationKU .cardUniversityInitials{font-size:27px;font-weight:800}
@@ -139,7 +139,7 @@ html{--id-bg:#f7f3ee;--id-panel:#fffdfa;--id-ink:#18253b;--id-muted:#526077;--id
 .cardPrintPage .identityCard .cardAffiliationKU .cardUniversityInitials{font-size:19pt}
 
 /* Final legibility pass for conference identity cards, keeping A6 and existing identity. */
-.identityCard .cardWordLex,.identityCard .cardWordLearn{-webkit-text-stroke:.7px #fff;paint-order:stroke fill}
+.identityCard .cardWordLex,.identityCard .cardWordLearn{-webkit-text-stroke:0;text-shadow:0 0 1px rgba(255,255,255,.72),0 0 2.5px rgba(255,255,255,.30)}
 .identityCard .cardAvatar{width:86px;height:86px;margin:-26px auto 5px!important}
 .identityCard .cardName{font-size:25px;font-weight:800;line-height:1.32;margin:3px 0}
 .identityCard .cardNameLong{font-size:21px}.identityCard .cardNameXL{font-size:17px}
@@ -154,3 +154,8 @@ html{--id-bg:#f7f3ee;--id-panel:#fffdfa;--id-ink:#18253b;--id-muted:#526077;--id
 .cardPrintPage .identityCard .cardQr{width:40mm;max-width:40mm;padding:1mm}
 .cardPrintPage .identityCard .cardLogin{font-size:8.5pt}
 .cardPrintPage .identityCard .cardFooter{font-size:7.5pt;line-height:1.4}
+
+/* Arabic glyphs must never be clipped by the generic heading clamp. A soft halo is used on the brand only. */
+.identityCard h2.cardName{display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:unset;-webkit-box-orient:initial;height:auto;max-height:none;min-height:0;padding:3px 0 4px;line-height:1.6;letter-spacing:normal;overflow-wrap:anywhere;word-break:normal;font-family:Tahoma,Arial,sans-serif;font-weight:800;color:#172641!important;-webkit-text-fill-color:#172641!important;-webkit-text-stroke:0!important;text-shadow:none!important;filter:none!important;opacity:1}
+.identityCard .cardWordLex,.identityCard .cardWordLearn{-webkit-text-stroke:0!important}
+@media print{.cardPrintPage .identityCard h2.cardName{line-height:1.55;padding:1px 0 2px}}

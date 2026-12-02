@@ -20,18 +20,15 @@ async function create(p,cardApi){
  var naturalLogoW=logo.naturalWidth||2048,naturalLogoH=logo.naturalHeight||1788;
  var logoScale=Math.min(130/naturalLogoW,110/naturalLogoH),logoW=naturalLogoW*logoScale,logoH=naturalLogoH*logoScale;
  var lockupWidth=logoW+30+w1+w2,lockupLeft=525-lockupWidth/2;
- // White contour follows the original transparent artwork, not a background box.
- c.save();c.shadowColor='#ffffff';c.shadowBlur=0;
- for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2],[1.4,1.4],[-1.4,1.4],[1.4,-1.4],[-1.4,-1.4]]){
-  c.shadowOffsetX=dx;c.shadowOffsetY=dy;c.drawImage(logo,lockupLeft,127-logoH/2,logoW,logoH);
- }
- c.restore();c.drawImage(logo,lockupLeft,127-logoH/2,logoW,logoH);
- var tx=lockupLeft+logoW+30;c.strokeStyle='#ffffff';c.lineWidth=1.8;c.lineJoin='round';
- c.strokeText(lex,tx,151);c.strokeText(learn,tx+w1,151);
- c.fillStyle='#142b5f';c.fillText(lex,tx,151);
- c.fillStyle='#8a1f39';c.fillText(learn,tx+w1,151);
+ // A single subdued white halo, never a hard outline or repeated image.
+ c.save();c.shadowColor='rgba(255,255,255,0.60)';c.shadowBlur=5;c.shadowOffsetX=0;c.shadowOffsetY=0;
+ c.drawImage(logo,lockupLeft,105-logoH/2,logoW,logoH);c.restore();
+ var tx=lockupLeft+logoW+30;
+ c.save();c.shadowColor='rgba(255,255,255,0.68)';c.shadowBlur=4;c.shadowOffsetX=0;c.shadowOffsetY=0;
+ c.fillStyle='#142b5f';c.fillText(lex,tx,129);
+ c.fillStyle='#8a1f39';c.fillText(learn,tx+w1,129);c.restore();
  c.textAlign='center';c.fillStyle='#f0d5a2';c.font='29px Tahoma,Arial';
- c.fillText(api.label||'بطاقة طالب · STUDENT',525,242,920);
+ c.fillText(api.label||'بطاقة طالب · STUDENT',525,185,920);
  // Portrait or safe initial.
  c.save();c.beginPath();c.arc(525,323,126,0,Math.PI*2);c.clip();
  c.fillStyle='#e8d6bd';c.fillRect(399,197,252,252);

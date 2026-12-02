@@ -67,7 +67,7 @@ for(const name of ["جامعة الكويت","جامعه الكويت","Kuwait U
  assert.match(sc,/cardUniversityKU/);
 }
 assert.match(ctx.window.LEX_INSTRUCTOR_CARD.card({...professor,university:"Kuwait University"}),/cardUniversityKU/);
-assert.match(pdfSource,/fillText\('KU',525,panelTop\+89,105\)/);assert.match(pdfSource,/strokeText\(lex,tx,151\)/);assert.doesNotMatch(pdfSource,/roundRect\(lockupLeft-34/);
+assert.match(pdfSource,/fillText\('KU',525,panelTop\+89,105\)/);assert.doesNotMatch(pdfSource,/strokeText\(lex/);assert.match(pdfSource,/shadowColor='rgba\(255,255,255,0\.60\)'/);assert.doesNotMatch(pdfSource,/roundRect\(lockupLeft-34/);
 ctx.window.LEX_UNIVERSITY_LOGOS={ku:"https://untrusted.example/logo.png"};
 assert.equal(ctx.window.LEX_CARD_BRAND.logo("جامعة الكويت"),"");
 ctx.window.LEX_UNIVERSITY_LOGOS={ku:"assets/university-logos/kuwait-university.png"};
@@ -117,7 +117,7 @@ verifyPrintGeometry().catch(error=>{console.error(error);process.exitCode=1;});
 
 assert.match(source("assets/student-identity.css"),/width:86px;height:86px/);
 assert.match(source("assets/student-identity.css"),/cardQr\{width:175px/);
-assert.match(source("assets/student-identity.css"),/text-stroke:\.7px #fff/);
+assert.match(source("assets/student-identity.css"),/text-stroke:0!important/);assert.match(source("assets/student-identity.css"),/h2\.cardName\{display:block;overflow:visible;-webkit-line-clamp:unset/);assert.match(source("assets/student-identity.css"),/drop-shadow\(0 0 1\.5px rgba\(255,255,255,\.60\)\)/);
 assert.match(pdfSource,/arc\(525,323,126/);
 assert.match(pdfSource,/Math.min\(368,1410-top-80\)/);
 assert.match(pdfSource,/ليست إثباتًا رسميًا من الجامعة/);
