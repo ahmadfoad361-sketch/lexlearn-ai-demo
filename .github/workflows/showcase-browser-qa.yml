@@ -4,6 +4,13 @@ on:
     branches: [main]
     paths:
       - 'assets/showcase*.js'
+      - 'assets/kuwait-showcase.js'
+      - 'assets/demo-country-gate.js'
+      - 'assets/scoped-student.js'
+      - 'assets/academic-picker.js'
+      - 'student-register*.html'
+      - 'scripts/verify-kuwait-showcase-browser.cjs'
+      - 'tests/kuwait-production-route.test.cjs'
       - 'assets/showcase*.css'
       - 'scripts/verify-showcase-browser.cjs'
       - 'scripts/verify-learner-extensions-browser.cjs'
@@ -58,6 +65,8 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" || true' EXIT
           for attempt in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8765/showcase.html && break || sleep 1; done
+          node tests/kuwait-production-route.test.cjs
           node scripts/verify-showcase-browser.cjs
+          node scripts/verify-kuwait-showcase-browser.cjs
           node scripts/verify-learner-extensions-browser.cjs
           node scripts/verify-research-theme-browser.cjs

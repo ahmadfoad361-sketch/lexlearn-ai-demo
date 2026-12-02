@@ -20,7 +20,7 @@ const assets=["learning-experience-admin.js","learning-rounds.js","learning-roun
   "v9-law.css","v9-law-content.js","v9-law.js",
   "adaptive-engine.js","learning-quality.js","pilot-learning.js","pilot-review.js","pilot-qa.js","quality.css",
   "showcase-film.css","demo/lexlearn-demo-en-20261125-v2.mp4","demo/lexlearn-demo-en-20261125-v2.vtt","demo/lexlearn-demo-en-20261125-v2-poster.jpg",
-  "analysis-faces.svg","demo-country-gate.js","scoped-student.js","student-demo-guard.js","showcase-recall.js","showcase.css","showcase-learning-cycle.css","showcase-learning-cycle.js","showcase.js","showcase-en.js",
+  "analysis-faces.svg","kuwait-showcase.js","demo-country-gate.js","scoped-student.js","student-demo-guard.js","showcase-recall.js","showcase.css","showcase-learning-cycle.css","showcase-learning-cycle.js","showcase.js","showcase-en.js",
   "program.css","program.js","program-en.js","diagnostic.css","legal-study.js","legal-study.css","learning-moments.js","learning-moments.css","beginner-prompts.js","question-style.js","comparison-cards.js","comparison-cards.css","question-clarity.css","official-diagnostic.js","server-diagnostic.js","official-level-one.js","student-practice.js","student-path.js","legal-case-guide.js","legal-case-guide.css",
   "portal.css","register.css","auth-controls.js","student-register.js","student-login.js","student-login-en.js","admin-login-v2.js",
   "student.css","student.js","student-en.js",
