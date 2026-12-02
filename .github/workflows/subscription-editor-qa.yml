@@ -20,8 +20,24 @@ jobs:
           node --check assets/admin-subscriptions.js
           node --check assets/admin-cloud.js
           node scripts/verify-subscription-editor.cjs
+          node scripts/verify-managed-subscriptions.cjs
       - name: Build and verify public boundary without deployment
         run: |
           node scripts/build-public.js
           node scripts/verify-public-links.cjs
           node scripts/security-public-boundary.cjs
+      - name: Install temporary Chromium test dependencies
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Browser test with synthetic API only
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist-site >/tmp/lexlearn-subscription-qa.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for attempt in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8765/admin-subscriptions.html && break || sleep 1; done
+          node scripts/verify-subscription-browser.cjs

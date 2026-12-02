@@ -337,6 +337,8 @@ async function boot(){
   if(session.cloud&&window.LEX_CLOUD&&LEX_CLOUD.isConfigured&&LEX_CLOUD.isConfigured()){
     try{
       var cloudProfile=await LEX_CLOUD.requireStudent();
+      if(window.LEX_MANAGED_SUBSCRIPTION?.enabled(window.LEX_CONFIG)){try{var managedCatalog=await window.LEX_MANAGED_SUBSCRIPTION.catalog(LEX_CLOUD,cloudProfile);if(managedCatalog.managed_account&&!(new URLSearchParams(location.search).get("legacy")==="1"&&managedCatalog.legacy_available)){location.replace("scoped-student.html?lang=en&managed=1");return;}}catch(_){}}
+
       if(cloudProfile.country_code!=="qa"){location.replace("scoped-student.html?lang=en");return;}
       // Qatar account country was verified by Auth; no profile-country rewrite.
       // Never compare Auth to a stale locally cached account or reuse another student's state.

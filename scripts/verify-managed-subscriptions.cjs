@@ -1,0 +1,4 @@
+"use strict";const assert=require("node:assert/strict"),m=require("../assets/managed-subscription.js");
+const cfg={mode:"staging",supabaseUrl:"https://htctvnznmimylwvtwtnv.supabase.co"};assert.equal(m.enabled(cfg),true);assert.equal(m.enabled({...cfg,mode:"production"}),false);
+const d={cohort_id:"g",country_code:"kw",university:"u",faculty:"f",year:"1"},plan={key:m.scopeKey(d),items:[{offering_id:"a"},{offering_id:"b"}]};
+assert.ok(m.validBulk(plan,d,["a","b"]));assert.ok(!m.validBulk(plan,d,["a"]));assert.ok(!m.validBulk(plan,{...d,year:"2"},["a","b"]));assert.ok(!m.validBulk(plan,d,["a","b","c"]));assert.throws(()=>m.validateCatalog({ok:true,managed_account:true,items:[{country_code:"qa",course_id:"x",course_version:1}]},"kw"));assert.equal(m.validateCatalog({ok:true,managed_account:true,items:[]},"kw").items.length,0);console.log("PASS: managed staging gate, exact cohort offering list, cross-country rejection");

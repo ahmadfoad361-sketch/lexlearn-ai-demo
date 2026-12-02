@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="assets/admin-bulk.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/lexlearn-config.js"></script><script src="assets/cloud-data.js"></script>
-<script src="assets/admin-bulk-core.js?v=20261105.memory" defer></script><script src="assets/admin-bulk.js" defer></script>
+<script src="assets/managed-subscription.js"></script><script src="assets/admin-bulk-core.js?v=20261105.memory" defer></script><script src="assets/admin-bulk.js" defer></script>
 <link rel="stylesheet" href="assets/admin-subscriptions.css"><script src="assets/learner-theme.js"></script></head>
 <body>
 <header class="bulkTop"><a href="admin.html#cohorts" class="bulkBrand"><img src="assets/lexlearn-logo.svg" alt=""><span><b>LexLearn</b><small>إنشاء حسابات الطلاب الجماعي</small></span></a><nav><a href="admin.html#cohorts">المجموعات</a><a href="admin-archive.html">الأرشيف</a><a class="adminSubscriptionLink" href="admin-subscriptions.html">الاشتراكات</a><a href="admin.html">لوحة الإشراف</a></nav></header>
@@ -23,7 +23,7 @@
 <label>الكلية <input id="bulkFaculty" maxlength="160" placeholder="اسم الكلية" required></label>
 <label>الفرقة <input id="bulkYear" maxlength="80" placeholder="السنة الأولى" required></label>
 <label>المادة <select id="bulkCourse" required><option value="">اختر المقرر المدعوم</option><option value="qa-qu-lawc101-rights">نظرية الحق — النسخة التجريبية الحالية</option></select></label>
-</div><div id="bulkScope" class="bulkNote"></div></section>
+</div><div id="bulkScope" class="bulkNote"></div><section id="bulkManagedPanel" class="subBulkPanel" hidden><h2>مواد الاشتراك الجماعي</h2><label><input type="checkbox" id="bulkManaged"> استخدام اشتراك المجموعة متعدد المواد بدل المقرر القديم</label><p>اختر نطاق المجموعة ثم حمّل المواد المعتمدة. لتغيير مواد اشتراك مجموعة قائمة استخدم <a href="admin-subscriptions.html">إدارة الاشتراكات</a> حتى يظهر أثر التعديل على أعضائها.</p><button id="bulkLoadPlan" type="button" disabled>تحميل المواد المصرح بها</button><div id="bulkManagedCourses" aria-live="polite"></div></section></section>
 <section class="bulkPanel">
 <h2>1. إدخال الأسماء</h2><p>ألصق أسماء الطلاب، كل اسم في سطر، أو ملف CSV يتضمن الأعمدة name وusername. يمكن أيضًا اختيار PDF أو صورة؛ راجع نتائج القراءة قبل إنشاء أي حساب.</p>
 <textarea id="bulkManual" rows="7" placeholder="أحمد محمد علي&#10;مريم محمود عبدالله&#10;يوسف حسن إبراهيم" aria-label="أسماء الطلاب"></textarea>

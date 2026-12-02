@@ -2,14 +2,14 @@
    No credential persistence. The existing per-student secured Edge function is
    used, with bounded concurrency and per-row success/failure. */
 (function(root){"use strict";
-const api=root.LEX_CLOUD,core=root.LEX_BULK_CORE;
+const api=root.LEX_CLOUD,core=root.LEX_BULK_CORE,managed=root.LEX_MANAGED_SUBSCRIPTION;
 const app=document.getElementById("bulkApp");
 if(!api||!core||!api.isConfigured()||!app){
   if(app)app.textContent="تعذر تحميل خدمات الإدارة. افتح لوحة الإشراف وأعد تسجيل الدخول.";
   return;
 }
 const state={cohorts:[],students:[],instructors:[],assignments:[],rows:[],
-  cohortId:"",running:false,downloaded:false,outputCount:0,abort:false,
+  cohortId:"",plan:null,selectedOfferings:[],running:false,downloaded:false,outputCount:0,abort:false,
   batchId:(root.crypto&&root.crypto.randomUUID?root.crypto.randomUUID():null)};
 const $=id=>document.getElementById(id);
 function show(id,text){const el=$(id);if(el)el.textContent=text;}
@@ -43,14 +43,20 @@ function professor(g){
  }
  return Array.from(new Set(names.filter(Boolean))).join("، ")||"لم يُعيَّن أستاذ جامعي";
 }
+function managedMode(){return managed?.enabled(root.LEX_CONFIG)&&$("bulkManaged")?.checked===true;}
+function managedScope(){const g=group();if(!g)return null;const d=scope(g);return {cohort_id:g.id,country_code:d.country,university:d.university,faculty:d.faculty,year:d.year};}
+function clearManaged(){state.plan=null;state.selectedOfferings=[];if($("bulkManagedCourses"))$("bulkManagedCourses").textContent="";}
+function showManaged(){const host=$("bulkManagedCourses");host.replaceChildren();if(!state.plan)return;for(const c of state.plan.items){const label=document.createElement("label");label.className="subCourse";const input=document.createElement("input");input.type="checkbox";input.checked=state.selectedOfferings.includes(c.offering_id);input.disabled=state.running;input.onchange=()=>{state.selectedOfferings=input.checked?[...new Set([...state.selectedOfferings,c.offering_id])]:state.selectedOfferings.filter(x=>x!==c.offering_id);updateButtons();};const title=document.createElement("span");title.textContent=c.title_ar+" · "+c.course_code+" · الفصل "+c.semester;label.append(input,title);host.append(label);}const p=document.createElement("p");p.textContent="عدد المواد المشمولة: "+state.plan.items.length+"؛ يجب أن يطابق الاختيار اشتراك المجموعة المعتمد.";host.append(p);}
+async function loadManaged(){if(state.running||!managedMode()||!group())return;const d=managedScope(),key=managed.scopeKey(d);clearManaged();updateButtons();try{const result=await managed.call(api,"lexlearn-managed-bulk-student-v1",{action:"scope",...d});if(!managedMode()||managed.scopeKey(managedScope())!==key)return;if(!Array.isArray(result.items)||!result.items.length)throw Error("empty");state.plan={key,items:result.items};state.selectedOfferings=result.items.map(x=>x.offering_id);showManaged();}catch(_){$("bulkManagedCourses").textContent="لا يوجد اشتراك جماعي معتمد مطابق، أو تعذر التحقق منه.";}finally{updateButtons();}}
 function updateScope(){
  const g=group();
+ if(state.plan&&(!g||state.plan.key!==managed.scopeKey(managedScope())))clearManaged();
  show("bulkScope",g?[
   "الدولة: "+scope(g).country,
   "الجامعة: "+scope(g).university,
   "الكلية: "+scope(g).faculty,
   "الفرقة: "+scope(g).year,
-  "المادة: "+scope(g).subject,
+  "المواد: "+(managedMode()?(state.plan?state.plan.items.map(x=>x.title_ar).join("، "):"لم يتم تحميل الاشتراك"):scope(g).subject),
   "الأستاذ: "+professor(g)].join(" · "):"اختر مجموعة قبل إنشاء الحسابات");
  updateButtons();
 }
@@ -59,8 +65,12 @@ function updateButtons(){
  const bad=state.rows.some(r=>r.errors?.length);
  const consent=$("bulkTerms")?.checked===true;
  const d=group()?scope(group()):null;
- $("bulkCreate").disabled=state.running||!d||!d.university||!d.faculty||!d.year||!["qa","eg","sa","ae"].includes(d.country)||
-  d.course!=="qa-qu-lawc101-rights"||!state.batchId||!consent||!some||bad;
+ const allowed=!!d&&!!d.university&&!!d.faculty&&!!d.year&&(managedMode()?managed.validBulk(state.plan,managedScope(),state.selectedOfferings):["qa","eg","sa","ae"].includes(d.country)&&d.course==="qa-qu-lawc101-rights");
+ $("bulkCreate").disabled=state.running||!allowed||!state.batchId||!consent||!some||bad;
+ if($("bulkManaged"))$("bulkManaged").disabled=state.running;
+ if($("bulkLoadPlan"))$("bulkLoadPlan").disabled=state.running||!managedMode()||!d||!d.university||!d.faculty||!d.year||!d.country;
+ for(const id of ["bulkCountry","bulkUniversity","bulkFaculty","bulkYear","bulkCourse"]){$(id).disabled=state.running||(id==="bulkCourse"&&managedMode());}
+ for(const input of $("bulkManagedCourses")?.querySelectorAll("input")||[])input.disabled=state.running;
  $("bulkDownload").disabled=state.running||!state.rows.some(r=>r.status==="created");
  $("bulkRoster").disabled=state.running||!state.rows.some(r=>r.status==="created");
  $("bulkCohort").disabled=state.running;
@@ -218,8 +228,8 @@ async function submit(){
  if(!todo.length)return;
  if(!confirm("إنشاء "+todo.length+" حسابًا داخل "+group().name+"؟ بعد الإنشاء ستُعرض كلمات المرور الأولية لهذه الجلسة فقط."))return;
  state.running=true;state.downloaded=false;updateButtons();
- const g=group(),d=scope(g);let done=0;
- if(d.course!=="qa-qu-lawc101-rights"||!d.university||!d.faculty||!d.year||!["qa","eg","sa","ae"].includes(d.country)){
+ const g=group(),d=scope(g),useManaged=managedMode(),md=useManaged?managedScope():null,selected=useManaged?[...state.selectedOfferings]:[];let done=0;
+ if(useManaged?!managed.validBulk(state.plan,md,selected):d.course!=="qa-qu-lawc101-rights"||!d.university||!d.faculty||!d.year||!["qa","eg","sa","ae"].includes(d.country)){
   state.running=false;updateButtons();
   alert("المجموعة تفتقد بيانات أكاديمية موثقة (الدولة والجامعة والكلية والفرقة والمقرر) أو تستخدم مقررًا غير مدعوم؛ استكمل البيانات قبل الإنشاء.");
   return;
@@ -229,7 +239,7 @@ async function submit(){
    const row=todo.shift();if(!row)break;
    row.status="processing";render();
    try{
-    const result=await api.createStudent({
+    const result=useManaged?await managed.call(api,"lexlearn-managed-bulk-student-v1",{action:"create",name:row.name,username:row.username,...md,expected_offering_ids:selected,batch_id:state.batchId,accepted_registration_terms:true,accepted_terms_version:"2026-10-23-v6"}):await api.createStudent({
      name:row.name,username:row.username,cohort_id:g.id,
      bulk_import:true,batch_id:state.batchId,
      country_code:d.country,university:d.university,faculty:d.faculty,
@@ -308,7 +318,9 @@ async function start(){
   });
   const requested=new URLSearchParams(location.search).get("cohort");
   if(state.cohorts.some(c=>c.id===requested))select.value=requested;
-  state.cohortId=select.value;fillAcademicFields();updateScope();render();
+  state.cohortId=select.value;fillAcademicFields();
+  if(managed?.enabled(root.LEX_CONFIG)){ $("bulkManagedPanel").hidden=false;const country=$("bulkCountry");for(const code of ["kw"]){if(!Array.from(country.options).some(o=>o.value===code)){const opt=document.createElement("option");opt.value=code;opt.textContent="الكويت";country.append(opt);}}$("bulkManaged").onchange=()=>{clearManaged();updateScope();};$("bulkLoadPlan").onclick=loadManaged;}
+  updateScope();render();
   ["bulkCountry","bulkUniversity","bulkFaculty","bulkYear","bulkCourse"].forEach(id=>{
    $(id).addEventListener("input",updateScope);
    $(id).addEventListener("change",updateScope);
