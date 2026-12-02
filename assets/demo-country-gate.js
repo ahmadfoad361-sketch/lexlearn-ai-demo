@@ -22,13 +22,19 @@ const allowedEntries=["assets/showcase.js","assets/showcase-en.js","assets/progr
 function get(key){try{return sessionStorage.getItem(key);}catch(_){return null;}}
 function parse(key){try{return JSON.parse(get(key)||"null");}catch(_){return null;}}
 function store(key,value){try{sessionStorage.setItem(key,value);return true;}catch(_){return false;}}
-function clear(){try{[KEY,GUIDE,"lexlearn-demo-v3-ar","lexlearn-demo-v3-en","lexlearn-kuwait-demo-v1-ar","lexlearn-kuwait-demo-v1-en"].forEach(k=>sessionStorage.removeItem(k));}catch(_){}}
+function clear(){try{[KEY,GUIDE,"lexlearn-demo-v3-ar","lexlearn-demo-v3-en","lexlearn-kuwait-demo-v1-ar","lexlearn-kuwait-demo-v1-en","lexlearn-kuwait-demo-v2-ar","lexlearn-kuwait-demo-v2-en","lexlearn-showcase-first-session-kw-v2"].forEach(k=>sessionStorage.removeItem(k));}catch(_){}}
 function load(){
  const country=get(KEY);
  if(!allowedEntries.includes(dest)||!packs[country]?.released)return;
  if(preview&&country!=="qa")return;
- const entry=country==="kw"?"assets/kuwait-showcase.js":dest;
- const tag=doc.createElement("script");tag.src=entry+(new URL(script.src,location.href).search||"?v=20261201.country1");tag.onerror=()=>{app.textContent=tr("تعذر تحميل الديمو. أعد تحميل الصفحة.","The demo could not load. Reload the page.");};doc.body.appendChild(tag);
+ const version=new URL(script.src,location.href).search||"?v=20261202.shared1";
+ const fail=()=>{app.textContent=tr("تعذر تحميل الديمو. أعد تحميل الصفحة.","The demo could not load. Reload the page.");};
+ const show=()=>{const tag=doc.createElement("script");tag.src=dest+version;tag.onerror=fail;doc.body.appendChild(tag);};
+ root.LEX_SHOWCASE_CONTENT=null;
+ if(country==="kw"){
+  const data=doc.createElement("script");data.src="assets/kuwait-showcase.js"+version;data.onerror=fail;
+  data.onload=()=>{if(root.LEX_SHOWCASE_CONTENT?.country!=="kw"){fail();return;}show();};doc.body.appendChild(data);
+ }else show();
 }
 function changeControl(){
  const nav=doc.createElement("div");nav.style.cssText="max-width:900px;margin:12px auto;padding:0 16px;text-align:center";

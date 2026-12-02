@@ -177,7 +177,9 @@ function run(options) {
   var ar = options.lang !== "en";
   var flowArrow = pick(ar,"←","→");
   var weak = ["recall","understanding","foundation"].indexOf(options.weak)>=0 ? options.weak : "balanced";
-  var tasks = plan(weak,options.lang), pos = 0, choiceScores = [];
+  var tasks = options.tasks || plan(weak,options.lang), pos = 0, choiceScores = [];
+  if(!Array.isArray(tasks)||tasks.length!==4||tasks.some(function(t){return !t||!["choice","free"].includes(t.type)||(t.type==="choice"&&(!Array.isArray(t.options)||t.options.length!==3||!Number.isInteger(t.correct)||t.correct<0||t.correct>2));}))return false;
+  var completionKey=options.country==="kw"?"lexlearn-showcase-first-session-kw-v2":"lexlearn-showcase-first-session-v1";
   var attemptId=typeof options.attemptId==="string"?options.attemptId:"";
   var previousAnswer=typeof options.previousAnswer==="string"?options.previousAnswer:"";
   var description = weak === "recall" ?
@@ -199,7 +201,7 @@ function run(options) {
   }
   function intro() {
     // A repeated practice cycle must not count as a completed preview handoff.
-    try { root.sessionStorage.removeItem("lexlearn-showcase-first-session-v1"); } catch (_) {}
+    try { root.sessionStorage.removeItem(completionKey); } catch (_) {}
     stage('<span class="demoEyebrow">'+pick(ar,"بعد التشخيص · تطبيق عملي","After diagnosis · guided practice")+'</span>'+
       '<h2>'+pick(ar,"استخدم قوتك لتطوّر ما تحتاجه","Use your strength to build your next skill")+'</h2>'+
       '<p class="cycleLead">'+esc(description)+'</p>'+
@@ -257,15 +259,15 @@ function run(options) {
     var correct=choiceScores.filter(Boolean).length;
     // One-tab, non-credentialed preview entry. Never write a certified diagnostic
     // or university score into the student's permanent profile.
-    try { root.sessionStorage.setItem("lexlearn-showcase-first-session-v1",
+    try { root.sessionStorage.setItem(completionKey,
       JSON.stringify({completed:true,attemptId:attemptId,at:Date.now(),lang:options.lang==="en"?"en":"ar"})); } catch (_) {}
     stage('<span class="demoEyebrow">'+pick(ar,"اكتملت دورة التدريب","Practice cycle complete")+'</span>'+
       '<div class="cycleFinishIcon" aria-hidden="true">✓</div>'+
       '<h2>'+pick(ar,"من التشخيص إلى تدريب موجّه","From diagnosis to targeted practice")+'</h2>'+
       '<p class="cycleLead">'+pick(ar,"استخدمت معلومة أو مهارة أظهرتها محاولتك لتتدرّب على مهارة أخرى، ثم واجهت سؤالًا بواقعة مختلفة.","You used an observed strength to practise another skill, then addressed a changed fact pattern.")+'</p>'+
       '<div class="cycleSummary"><div><b>'+tasks.length+'</b><span>'+pick(ar,"خطوات تدريبية","Practice steps")+'</span></div><div><b>'+correct+' / '+choiceScores.length+'</b><span>'+pick(ar,"أسئلة اختيار صحيحة أثناء التدريب","Correct multiple-choice checks")+'</span></div></div>'+
-      '<p class="cycleSmall">'+pick(ar,"الكتابة الحرة كانت للمقارنة الذاتية ولم تدخل في العدد. يمكنك الآن معاينة الجلسة الأولى. نتائج الديمو تدريبية، ولا تُضاف إلى حساب الطالب أو تُعد درجات جامعية معتمدة.","Free-text comparisons were not scored. Preview the first session next. Demo results are for practice; they do not enter student accounts or count as certified university marks.")+'</p>'+
-      '<div class="demoActions"><a class="btn primary" id="cycleFirstStage" href="'+(ar?"showcase-level1.html":"showcase-level1-en.html")+'">'+pick(ar,"ابدأ معاينة المرحلة الأولى","Preview stage one")+'</a>'+
+      '<p class="cycleSmall">'+(options.country==="kw"?pick(ar,"الكتابة الحرة كانت للمقارنة الذاتية ولم تدخل في العدد. تابع من حساب الطالب بعد إسناد المقرر؛ نتائج الديمو لا تُضاف إلى حسابك ولا تُعد درجات جامعية.","Free-text comparisons were not scored. Continue in your student account after course assignment; demo results do not enter your account or count as university marks."):pick(ar,"الكتابة الحرة كانت للمقارنة الذاتية ولم تدخل في العدد. يمكنك الآن معاينة الجلسة الأولى. نتائج الديمو تدريبية، ولا تُضاف إلى حساب الطالب أو تُعد درجات جامعية معتمدة.","Free-text comparisons were not scored. Preview the first session next. Demo results are for practice; they do not enter student accounts or count as certified university marks."))+'</p>'+
+      '<div class="demoActions"><a class="btn primary" id="cycleFirstStage" href="'+esc(options.nextHref||(ar?"showcase-level1.html":"showcase-level1-en.html"))+'">'+esc(options.nextLabel||pick(ar,"ابدأ معاينة المرحلة الأولى","Preview stage one"))+'</a>'+
       '<button type="button" class="btn secondary" id="cycleAgain">'+pick(ar,"أعد دورة التدريب","Repeat practice")+'</button>'+backButton()+'</div>');
     document.getElementById("cycleAgain").onclick=function(){pos=0;choiceScores=[];intro();};
     wireBack();
