@@ -84,7 +84,55 @@ function consentAction(label,accepted,after){const button=btn(label,async()=>{if
 function showConsent(){replace(el("h1",t("موافقتك على التصحيح الذكي","Your consent to AI grading")),el("p",t("يستخدم LexLearn خدمة OpenAI لتقييم نص إجابتك ومعايير السؤال. لا نرسل اسم حسابك أو بريده أو رقم هاتفه ضمن طلب التصحيح. تجنب كتابة أي بيانات شخصية في إجاباتك. تحفظ إجاباتك ونتائجك وفق سياسة الخصوصية، والتقدير مبدئي وليس درجة جامعية معتمدة.","LexLearn uses OpenAI to assess your answer text against the task rubric. Your account name, email and phone are not included in the grading request. Do not include personal details in your answers. Answers and results are stored under the privacy policy; estimates are preliminary, not accredited grades.")),el("p",t("الموافقة اختيارية؛ عدم الموافقة أو سحبها يوقف إرسال إجابات جديدة للتصحيح الذكي، دون حذف ما سبق حفظه. ويمكن مراجعة المشرف بشأن البدائل المتاحة.","Consent is optional. Refusal or withdrawal stops new AI grading submissions without deleting previously saved work. Ask your supervisor about available alternatives.")),link(en?"privacy-en.html":"privacy.html",t("سياسة الخصوصية","Privacy policy")),consentAction(t("أوافق على التصحيح الذكي","I consent to AI grading"),true,async()=>{await startWithConsent();}),consentAction(t("لا أوافق","I do not consent"),false,async()=>{showConsentDeclined();}));}
 function showConsentDeclined(){replace(el("h1",t("التصحيح الذكي متوقف","AI grading paused")),el("p",t("تم حفظ قرارك. لن يبدأ تصحيح جديد دون موافقتك؛ راجع المشرف بشأن البدائل.","Your decision was saved. No new AI grading will start without your consent; ask your supervisor about alternatives.")),btn(t("مراجعة خيارات الموافقة","Review consent options"),showConsent));}
 async function startWithConsent(){if(!await cloud.getConsent(AI_NOTICE,AI_TYPE)){showConsent();return;}await open();}
-async function open(){const o=await invoke("lexlearn-scoped-student-v1",{action:"open",course_id:course.course_id});if(!o.course||o.course.id!==course.course_id||o.course.country_code!==profile.country_code||!Array.isArray(o.tasks))throw Error("scope_mismatch");activeRun=o;render(o);}
+let objectiveStatus=null,objectiveRun=null,seenDiagnosticResult=new Set();
+async function objective(action,run,slot=null,selected=null){
+ const r=await db.rpc("lex_scoped_objective_v1",{p_course:course.course_id,p_run:run,p_action:action,p_slot:slot,p_selected:selected});
+ if(r.error||!r.data||!["study","question","completed","legacy"].includes(r.data.status))throw Error("objective_unavailable");
+ return r.data;
+}
+function showObjective(o,s){
+ const heading=el("h1",s.status==="study"?t("اقرأ المادة العلمية أولًا","Read the study material first"):t("الاختبار التشخيصي — الاختيارات","Diagnostic assessment — multiple choice"));
+ const info=el("p",s.status==="study"?t("اقرأ هذه المفاهيم الستة من مقرر أصول القانون. بعد القراءة ستُخفى المادة وتبدأ الأسئلة دون الرجوع إليها.","Read these six Introduction to Law concepts. The study material will then be hidden while you answer.") : t("اختر إجابة واحدة أو «لا أدري». لن تظهر الإجابات الصحيحة أثناء الاختبار.","Choose one answer or Not sure. Correct answers are not revealed during the assessment."),"meta");
+ const box=el("section",undefined,"objectiveCard"),message=el("p",undefined,"status");message.hidden=true;message.setAttribute("role","alert");
+ let button;
+ async function advance(action,slot=null,value=null){if(busy)return;busy=true;button.disabled=true;message.hidden=true;try{const state=await objective(action,o.run_id,slot,value);objectiveStatus=state;objectiveRun=o.run_id;busy=false;if(state.status==="completed"||state.status==="legacy"){render(o);}else showObjective(o,state);}catch{message.textContent=t("تعذر تأكيد حفظ الخطوة. حدّث حالة الاختبار قبل إعادة الإجابة.","Could not confirm the step. Refresh assessment status before answering again.");message.hidden=false;box.appendChild(btn(t("استكمال من آخر خطوة محفوظة","Resume last saved step"),async()=>{if(busy)return;busy=true;try{const state=await objective("open",o.run_id);objectiveStatus=state;objectiveRun=o.run_id;busy=false;if(["completed","legacy"].includes(state.status))render(o);else showObjective(o,state);}catch{busy=false;message.hidden=false;}}));}finally{busy=false;button.disabled=false;}}
+ if(s.status==="study"){
+  if(!Array.isArray(s.study)||s.study.length!==6){notice("temporarily_unavailable");return;}
+  for(const item of s.study)box.appendChild(el("p",en?item.en:item.ar,"studyConcept"));
+  button=btn(t("أتممت القراءة — ابدأ الاختبار","I have read the material — start"),()=>advance("read"));
+ }else{
+  const options=en?s.question?.opts_en:s.question?.opts_ar;
+  if(!Array.isArray(options)||options.length!==3){notice("temporarily_unavailable");return;}
+  const progress=el("progress");progress.max=s.total;progress.value=s.slot-1;progress.setAttribute("aria-label",t("تقدم الاختبار الموضوعي","Objective assessment progress"));
+  box.append(el("p",t("السؤال ","Question ")+s.slot+" / "+s.total,"meta"),progress,el("h2",en?s.question.en:s.question.ar));
+  let selected=null;const field=el("fieldset",undefined,"objectiveChoices");
+  field.appendChild(el("legend",t("اختر إجابة","Choose an answer")));
+  [...options,t("لا أدري","Not sure")].forEach((value,index)=>{const label=el("label",undefined,"objectiveChoice"),radio=el("input");radio.type="radio";radio.name="objectiveAnswer";radio.value=String(index===3?-1:index);radio.onchange=()=>{selected=Number(radio.value);message.hidden=true;};label.append(radio,el("span",value));field.appendChild(label);});
+  box.appendChild(field);button=btn(t("حفظ والانتقال للسؤال التالي","Save and continue"),()=>{if(selected===null){message.textContent=t("اختر إجابة أو «لا أدري».","Choose an answer or Not sure.");message.hidden=false;return;}advance("answer",s.slot,selected);});
+ }
+ box.append(button,message);replace(heading,info,box);appendPrivacy();
+}
+function showDiagnosticResult(o){
+ const scores=o.skill_estimates||{},rec=scores.recall?.baseline,und=scores.understanding?.baseline;
+ const known=Number.isFinite(rec)&&Number.isFinite(und);
+ const headline=known?(rec>und?t("الحفظ أقوى — سنستخدمه لتطوير الفهم","Recall is stronger — use it to develop understanding"):und>rec?t("الفهم أقوى — سنستخدمه لتطوير الحفظ","Understanding is stronger — use it to develop recall"):t("المهارتان متقاربتان — تدريب متوازن","Skills are balanced — balanced training")):t("سنستكمل بناء الصورة بالتدريب","Training will build a fuller picture");
+ const grid=el("div",undefined,"diagnosticMetrics");
+ for(const [label,v] of [[t("الحفظ الحر","Free recall"),rec],[t("الفهم","Understanding"),und]]){const card=el("div",undefined,"diagnosticMetric");card.append(el("p",label),el("strong",Number.isFinite(v)?v+"%":t("غير مقاس","Not measured")));grid.appendChild(card);}
+ const nodes=[el("h1",t("نتيجة الاختبار التشخيصي","Your diagnostic result")),grid,el("h2",headline),el("p",t("هذه تقديرات تعليمية مبدئية من إجاباتك الحرة، وليست درجة جامعية أو إثباتًا للتحسن.","These are preliminary learning estimates from free responses, not university grades or validated learning gains."),"meta")];
+ if(objectiveStatus?.status==="completed"){
+  const detail=el("details",undefined,"privacySettings");detail.append(el("summary",t("نتيجة الاختيارات — مؤشر مساعد","Multiple-choice result — supporting indicator")),el("p",t("التعرّف على القاعدة: ","Rule recognition: ")+(Number.isFinite(objectiveStatus.recognition)?objectiveStatus.recognition+"%":t("غير مقاس","Not measured"))),el("p",t("الفهم الموضوعي: ","Objective understanding: ")+(Number.isFinite(objectiveStatus.understanding)?objectiveStatus.understanding+"%":t("غير مقاس","Not measured"))),el("p",t("لا تدخل هذه النسب في درجة الحفظ الحر.","These figures are not included in the free-recall grade."),"meta"));nodes.push(detail);
+ }
+ nodes.push(btn(t("ابدأ التدريب التكيفي","Begin adaptive training"),()=>{seenDiagnosticResult.add(o.run_id);render(o);}));replace(...nodes);appendPrivacy();
+}
+async function open(){
+ const o=await invoke("lexlearn-scoped-student-v1",{action:"open",course_id:course.course_id});
+ if(!o.course||o.course.id!==course.course_id||o.course.country_code!==profile.country_code||!Array.isArray(o.tasks))throw Error("scope_mismatch");activeRun=o;
+ if(course.course_id==="kw-ku-law-104"&&["baseline","training"].includes(o.phase)){
+  if(objectiveRun!==o.run_id||!["completed","legacy"].includes(objectiveStatus?.status)){objectiveStatus=await objective("open",o.run_id);objectiveRun=o.run_id;}
+  if(o.phase==="baseline"&&!["completed","legacy"].includes(objectiveStatus.status)){showObjective(o,objectiveStatus);return;}
+ }
+ render(o);
+}
 let assessmentStarted=new Set();
 function assessmentView(o){
  const tasks=o.tasks||[],answered=tasks.filter(x=>x.status!=="unanswered").length,next=tasks.find(x=>x.status==="unanswered");
@@ -94,7 +142,7 @@ function assessmentIntro(o){
  const baseline=o.phase==="baseline";
  const box=el("section",undefined,"assessmentIntro"),tag=el("p",baseline?t("المرحلة 1 من 3 · الاختبار التشخيصي","Stage 1 of 3 · Diagnostic assessment"):t("المرحلة 3 من 3 · الاختبار النهائي","Stage 3 of 3 · Final assessment"),"meta");
  const title=el("h1",baseline?t("خلّينا نتعرف على طريقة تعلمك","Discover how you learn"):t("حان وقت التقييم النهائي","Time for your final assessment"));
- const text=el("p",baseline?t("أمامك ستة أسئلة قصيرة لقياس الحفظ والفهم. أجب بطريقتك ومن ذاكرتك، حتى لو لم تكن متأكدًا. سنستخدم نتيجتك لبناء تدريب يناسبك.","Six short questions assess recall and understanding. Answer in your own words without references, even if unsure. Your results guide your training."):t("أجب عن ستة أسئلة جديدة من ذاكرتك لقياس مستواك بعد التدريب.","Answer six new questions from memory to assess your level after training."));
+ const text=el("p",baseline?t("الآن أجب عن ستة أسئلة قصيرة بأسلوبك ومن ذاكرتك، دون الرجوع إلى المادة أو الاختيارات السابقة. سنستخدم الإجابات الحرة لتقدير الحفظ والفهم وبناء تدريب يناسبك.","Now answer six short questions in your own words, without revisiting the study material or previous options. Free responses estimate recall and understanding and guide your training."):t("أجب عن ستة أسئلة جديدة من ذاكرتك لقياس مستواك بعد التدريب.","Answer six new questions from memory to assess your level after training."));
  const info=el("p",t("6 أسئلة · سؤال واحد في كل مرة · لا توجد درجة نجاح أو رسوب","6 questions · One at a time · No pass or fail"),"status");
  const start=btn(baseline?t("ابدأ الاختبار التشخيصي","Start diagnostic assessment"):t("ابدأ الاختبار النهائي","Start final assessment"),()=>{assessmentStarted.add(o.run_id+":"+o.phase);render(o);});
  box.append(tag,title,text,info,start);replace(box);appendPrivacy();
@@ -110,6 +158,7 @@ function appendPrivacy(){
 }
 function render(o){const phase={baseline:t("التشخيص الأولي","Baseline assessment"),training:t("التدريب التكيفي","Adaptive training"),post:t("التقييم النهائي","Final assessment"),completed:t("اكتمل المسار","Pathway complete")}[o.phase];if(!phase){notice("temporarily_unavailable");return;}
  const assessment=o.phase==="baseline"||o.phase==="post",av=assessmentView(o);
+ if(o.phase==="training"&&o.session===1&&o.tasks.every(x=>x.status==="unanswered")&&!seenDiagnosticResult.has(o.run_id)){showDiagnosticResult(o);return;}
  if(assessment&&av.answered===0&&!assessmentStarted.has(o.run_id+":"+o.phase)){assessmentIntro(o);return;}
  replace(el("h1",course.title_ar),el("p",t("المقرر ","Course ")+course.course_code+" · "+course.university+" · "+course.faculty,"meta"),el("h2",assessment?(o.phase==="baseline"?t("الاختبار التشخيصي","Diagnostic assessment"):t("الاختبار النهائي","Final assessment")):phase+(o.session?" · "+t("جلسة ","Session ")+o.session:"")));
  if(assessment){
