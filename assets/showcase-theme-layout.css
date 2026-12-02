@@ -1,0 +1,48 @@
+/* Demo structure is shared by both themes. Theme rules may change the palette,
+   never card dimensions, question-label spacing or control hit areas. */
+html[data-learner-theme] #showcaseApp .stageCard{
+ border-width:1px;
+ border-style:solid;
+ border-radius:18px;
+}
+html[data-learner-theme] #showcaseApp .stageCard .btn.primary{
+ border-width:1px;
+ border-style:solid;
+ /* Legacy CTA palette selectors contain two IDs. Keep geometry stable only. */
+ border-radius:13px!important;
+ min-height:48px!important;
+}
+html[data-learner-theme] #showcaseApp .legalStudyArticle{
+ padding:clamp(1rem,3vw,1.5rem);
+ margin:1rem 0;
+ border-radius:14px;
+ overflow-wrap:anywhere;
+}
+html[data-learner-theme] #showcaseApp .legalStudyArticle blockquote{
+ text-align:start;
+ margin:0;
+}
+html[data-learner-theme] #showcaseApp .legalStudyArticle figcaption{
+ padding-top:.7rem;
+ margin-top:1rem;
+ gap:1rem;
+ align-items:stretch;
+}
+html[data-learner-theme] #showcaseApp .stageCard:has(.choices)>h2::before,
+html[data-learner-theme] #showcaseApp .stageCard:has(textarea)>h2::before{
+ padding:.15rem .6rem;
+ margin:0 0 .65rem;
+ border-radius:6px;
+}
+html[data-learner-theme="dark"] #showcaseApp .stageCard:has(.choices)>h2::before,
+html[data-learner-theme="dark"] #showcaseApp .stageCard:has(textarea)>h2::before{
+ background:var(--lx-accent);
+ color:var(--lx-bg);
+}
+html[data-learner-theme] #showcaseApp .stageCard .choices .choice{
+ min-height:54px;
+}
+
+@media(max-width:600px){
+ html[data-learner-theme] #showcaseApp .stageCard{border-radius:15px}
+}
