@@ -114,3 +114,10 @@ async function verifyPrintGeometry(){
  console.log("PASS simulated high-resolution A6 geometry, logo ratio, QR clearance and Kuwait affiliation");
 }
 verifyPrintGeometry().catch(error=>{console.error(error);process.exitCode=1;});
+
+assert.match(source("assets/student-identity.css"),/width:86px;height:86px/);
+assert.match(source("assets/student-identity.css"),/cardQr\{width:175px/);
+assert.match(source("assets/student-identity.css"),/text-stroke:\.7px #fff/);
+assert.match(pdfSource,/arc\(525,323,126/);
+assert.match(pdfSource,/Math.min\(368,1410-top-80\)/);
+assert.match(pdfSource,/ليست إثباتًا رسميًا من الجامعة/);

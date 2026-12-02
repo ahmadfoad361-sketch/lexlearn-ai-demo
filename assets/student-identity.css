@@ -137,3 +137,20 @@ html{--id-bg:#f7f3ee;--id-panel:#fffdfa;--id-ink:#18253b;--id-muted:#526077;--id
 .cardPrintPage .identityCard .cardBrandLine{padding:2mm 0}
 .cardPrintPage .identityCard .cardAffiliation.cardAffiliationKU{min-width:22mm;min-height:22mm;margin:1.5mm auto .5mm}
 .cardPrintPage .identityCard .cardAffiliationKU .cardUniversityInitials{font-size:19pt}
+
+/* Final legibility pass for conference identity cards, keeping A6 and existing identity. */
+.identityCard .cardWordLex,.identityCard .cardWordLearn{-webkit-text-stroke:.7px #fff;paint-order:stroke fill}
+.identityCard .cardAvatar{width:86px;height:86px;margin:-26px auto 5px!important}
+.identityCard .cardName{font-size:25px;font-weight:800;line-height:1.32;margin:3px 0}
+.identityCard .cardNameLong{font-size:21px}.identityCard .cardNameXL{font-size:17px}
+.identityCard .cardQr{width:175px;max-width:82%;margin:7px auto 3px!important}
+.identityCard .cardFacultyStandalone{color:#35415a!important;font-weight:600}
+.identityCard .cardLogin{color:#35415a!important;font-size:12px}
+.identityCard .cardFooter{color:#35415a!important;font-size:11px;font-weight:500}
+@media(max-width:390px){.identityCard .cardAvatar{width:82px;height:82px}.identityCard .cardName{font-size:23px}.identityCard .cardNameLong{font-size:19px}.identityCard .cardNameXL{font-size:16px}}
+.cardPrintPage .identityCard .cardAvatar{width:19.2mm;height:19.2mm;margin:-6mm auto 1mm!important}
+.cardPrintPage .identityCard .cardName{font-size:17pt;font-weight:800;line-height:1.3}
+.cardPrintPage .identityCard .cardNameLong{font-size:14pt}.cardPrintPage .identityCard .cardNameXL{font-size:11.5pt}
+.cardPrintPage .identityCard .cardQr{width:40mm;max-width:40mm;padding:1mm}
+.cardPrintPage .identityCard .cardLogin{font-size:8.5pt}
+.cardPrintPage .identityCard .cardFooter{font-size:7.5pt;line-height:1.4}

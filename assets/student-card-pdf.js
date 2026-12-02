@@ -26,20 +26,20 @@ async function create(p,cardApi){
   c.shadowOffsetX=dx;c.shadowOffsetY=dy;c.drawImage(logo,lockupLeft,127-logoH/2,logoW,logoH);
  }
  c.restore();c.drawImage(logo,lockupLeft,127-logoH/2,logoW,logoH);
- var tx=lockupLeft+logoW+30;c.strokeStyle='#ffffff';c.lineWidth=2.6;c.lineJoin='round';
+ var tx=lockupLeft+logoW+30;c.strokeStyle='#ffffff';c.lineWidth=1.8;c.lineJoin='round';
  c.strokeText(lex,tx,151);c.strokeText(learn,tx+w1,151);
  c.fillStyle='#142b5f';c.fillText(lex,tx,151);
  c.fillStyle='#8a1f39';c.fillText(learn,tx+w1,151);
  c.textAlign='center';c.fillStyle='#f0d5a2';c.font='29px Tahoma,Arial';
  c.fillText(api.label||'بطاقة طالب · STUDENT',525,242,920);
  // Portrait or safe initial.
- c.save();c.beginPath();c.arc(525,323,105,0,Math.PI*2);c.clip();
- c.fillStyle='#e8d6bd';c.fillRect(420,218,210,210);
+ c.save();c.beginPath();c.arc(525,323,126,0,Math.PI*2);c.clip();
+ c.fillStyle='#e8d6bd';c.fillRect(399,197,252,252);
  var photo=typeof p.avatar_data_url==='string'&&/^data:image\/jpeg;base64,/.test(p.avatar_data_url)?p.avatar_data_url:null;
- if(photo){var picture=await image(photo);c.drawImage(picture,420,218,210,210);}
- else{c.direction='rtl';c.fillStyle='#172641';c.font='bold 94px Tahoma,Arial';
+ if(photo){var picture=await image(photo);c.drawImage(picture,399,197,252,252);}
+ else{c.direction='rtl';c.fillStyle='#172641';c.font='bold 110px Tahoma,Arial';
   c.fillText(String(p.display_name||'L').trim().replace(/^(دكتور|د\.|أستاذ)\s*/,'').slice(0,1)||'L',525,358);}
- c.restore();c.strokeStyle='#fffaf2';c.lineWidth=9;c.beginPath();c.arc(525,323,105,0,Math.PI*2);c.stroke();
+ c.restore();c.strokeStyle='#fffaf2';c.lineWidth=9;c.beginPath();c.arc(525,323,126,0,Math.PI*2);c.stroke();
  function wrap(text,maxWidth,px,maxLines){
   var words=String(text||'').trim().split(/\s+/).filter(Boolean),lines=[],piece='';
   c.font=(px>=34?'bold ':'')+px+'px Tahoma,Arial';
@@ -51,24 +51,24 @@ async function create(p,cardApi){
   if(lines.length>maxLines&&px>19)return wrap(text,maxWidth,px-2,maxLines);
   return {lines:lines.slice(0,maxLines),px:px};
  }
- function draw(text,y,px,maxWidth,maxLines,color){
+ function draw(text,y,px,maxWidth,maxLines,color,spacing=1.5){
   if(!String(text||'').trim())return y;
   c.textAlign='center';c.direction='rtl';c.fillStyle=color||'#172641';
-  var fitted=wrap(text,maxWidth,px,maxLines),lineHeight=fitted.px*1.5;
+  var fitted=wrap(text,maxWidth,px,maxLines),lineHeight=fitted.px*spacing;
   c.font=(fitted.px>=34?'bold ':'')+fitted.px+'px Tahoma,Arial';
   fitted.lines.forEach(function(line){c.fillText(line,525,y,maxWidth);y+=lineHeight;});
   return y;
  }
- var y=470;
- y=draw(p.display_name||p.username||'',y,46,900,2,'#172641');
+ var y=502;
+ y=draw(p.display_name||p.username||'',y,50,900,2,'#172641',1.25);
  var number=api.number(p);
  if(number){c.direction='ltr';c.fillStyle='#8a1f39';c.font='bold 37px Tahoma,Arial';c.fillText(number,525,y+2);y+=52;}
- y=Math.max(590,y+8);
+ y=Math.max(590,y+4);
  // One primary institution per card; keep its mark beside the academic details.
- var panelTop=Math.max(602,y+8);
+ var panelTop=Math.max(602,y+4);
  // A standalone university crest. Do not print a second university name beside it.
  c.fillStyle='#f5f0e9';c.strokeStyle='#ded4bf';c.lineWidth=2;
- c.beginPath();c.roundRect(95,panelTop,860,145,23);c.fill();c.stroke();
+ c.beginPath();c.roundRect(95,panelTop,860,132,23);c.fill();c.stroke();
  var institutionLogo=brand&&brand.logo(p.university),logoReady=false;
  if(institutionLogo){
   try{
@@ -76,8 +76,8 @@ async function create(p,cardApi){
    // Fit entire emblem inside a square, never stretch a landscape wordmark.
    var naturalW=universityLogo.naturalWidth||universityLogo.width||1;
    var naturalH=universityLogo.naturalHeight||universityLogo.height||1;
-   var logoScale=Math.min(120/naturalW,120/naturalH);
-   c.drawImage(universityLogo,525-naturalW*logoScale/2,panelTop+12+(120-naturalH*logoScale)/2,
+   var logoScale=Math.min(110/naturalW,110/naturalH);
+   c.drawImage(universityLogo,525-naturalW*logoScale/2,panelTop+11+(110-naturalH*logoScale)/2,
      naturalW*logoScale,naturalH*logoScale);
    logoReady=true;
   }catch(_){}
@@ -85,22 +85,26 @@ async function create(p,cardApi){
  var universityText=brand?.universityText(p.university);
  if(!logoReady&&universityText){
   c.fillStyle='#ffffff';c.strokeStyle='#bda16a';c.lineWidth=2;
-  c.beginPath();c.roundRect(465,panelTop+12,120,120,16);c.fill();c.stroke();
+  c.beginPath();c.roundRect(465,panelTop+6,120,120,16);c.fill();c.stroke();
   c.textAlign='center';c.direction='ltr';c.fillStyle='#172641';c.font='bold 48px Tahoma,Arial';
   c.fillText('KU',525,panelTop+89,105);
  }else if(!logoReady){
   c.fillStyle='#fff';c.strokeStyle='#c9b88e';
-  c.beginPath();c.roundRect(465,panelTop+15,120,120,20);c.fill();c.stroke();
+  c.beginPath();c.roundRect(465,panelTop+6,120,120,20);c.fill();c.stroke();
   c.direction='ltr';c.textAlign='center';c.fillStyle='#8a1f39';c.font='bold 31px Tahoma,Arial';
   c.fillText(brand?brand.initials(p.university):'UNI',525,panelTop+92,112);
  }
- y=panelTop+160;
- if(p.faculty)y=draw(p.faculty,y,26,900,1,'#536078')+8;
- if(p.academic_section)y=draw(p.academic_section,y,26,900,1,'#35415a')+12;
- if(p.year_label)y=draw(p.year_label,y,27,900,1,'#8a1f39')+12;
+ y=panelTop+157;
+ if(p.faculty)y=draw(p.faculty,y,26,900,1,'#35415a',1.2)+3;
+ if(p.academic_section)y=draw(p.academic_section,y,25,900,1,'#35415a',1.2)+3;
+ if(p.year_label)y=draw(p.year_label,y,27,900,1,'#8a1f39',1.2)+3;
  var qr=root.qrcode(0,'M');root.qrcode.stringToBytes=root.qrcode.stringToBytesFuncs['UTF-8'];
  qr.addData(api.payload(p),'Byte');qr.make();
- var n=qr.getModuleCount(),module=Math.max(2,Math.floor(320/(n+8))),qrWidth=(n+8)*module,x=Math.round((1050-qrWidth)/2),top=Math.max(900,y+12);
+ // Maximize QR size while retaining four-module quiet zone and login/footer clearance.
+ var n=qr.getModuleCount(),top=Math.ceil(Math.max(868,y+8)),available=Math.min(368,1410-top-80);
+ var module=Math.floor(2*available/(n+8))/2;
+ if(module<2)throw Error('card_content_exceeds_print_area');
+ var qrWidth=(n+8)*module,x=Math.round((1050-qrWidth)/2);
  c.fillStyle='#fff';c.fillRect(x,top,qrWidth,qrWidth);c.fillStyle='#000';
  for(var row=0;row<n;row++)for(var col=0;col<n;col++){
   if(qr.isDark(row,col))c.fillRect(x+(col+4)*module,top+(row+4)*module,module,module);
@@ -108,15 +112,14 @@ async function create(p,cardApi){
  if(top+qrWidth+80>1410)throw Error('card_content_exceeds_print_area');
  var login=String(p.username||'');
  if(login){
-  c.direction='rtl';c.textAlign='center';c.fillStyle='#35415a';c.font='23px Tahoma,Arial';
+  c.direction='rtl';c.textAlign='center';c.fillStyle='#35415a';c.font='24px Tahoma,Arial';
   c.fillText('اسم الدخول:',525,top+qrWidth+39);
-  c.direction='ltr';c.font='bold 25px Tahoma,Arial';
+  c.direction='ltr';c.font='bold 27px Tahoma,Arial';
   c.fillText(login,525,top+qrWidth+72,900);
  }
- c.direction='rtl';c.textAlign='center';c.fillStyle='#536078';c.font='24px Tahoma,Arial';
- c.fillText('بطاقة تعريف بمنصة',625,1440);
- c.direction='ltr';c.font='bold 24px Tahoma,Arial';c.fillStyle='#142b5f';c.fillText('Lex',365,1440);
- c.fillStyle='#8a1f39';c.fillText('Learn',410,1440);
+ c.direction='rtl';c.textAlign='center';c.fillStyle='#35415a';c.font='24px Tahoma,Arial';
+ c.fillText('بطاقة تعريف بمنصة LexLearn',525,1430,920);
+ c.font='23px Tahoma,Arial';c.fillText('ليست إثباتًا رسميًا من الجامعة',525,1458,920);
  var bytes=Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.95).split(',')[1]),function(v){return v.charCodeAt(0);});
  return pdf(bytes,canvas.width,canvas.height);
 }
