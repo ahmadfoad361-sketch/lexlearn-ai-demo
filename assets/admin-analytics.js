@@ -78,6 +78,23 @@ function render(d){
   b.onclick=()=>{var account=accounts.find(x=>x.id===b.dataset.accountSession);if(account)showSessions(account.id,account.display_name||account.username||"الحساب",0);};
  });
 }
+async function ambassadorUsage(){
+ var slot=document.createElement("section");slot.className="panel";slot.setAttribute("aria-label","السفير الذكي للمؤتمر");slot.textContent="جارٍ التحقق من إحصاءات السفير الذكي…";report.prepend(slot);
+ var days=[1,7,30,90].includes(Number(period.value))?Number(period.value):7;
+ var names={student:"طلاب",university:"جامعات",investor:"مستثمرون",incubator:"حاضنات ومسرّعات",government:"جهات حكومية وداعمة",partner:"شركاء تجاريون واستراتيجيون",other:"جهات أخرى",unknown:"لم يحدد الصفة"};
+ try{
+  var [q,f]=await Promise.all([LEX_CLOUD.db().rpc("lex_ambassador_admin_usage"),LEX_CLOUD.db().rpc("lex_ambassador_admin_funnel",{p_days:days})]);
+  if(!slot.isConnected)return;
+  if(q.error||!q.data||!Number.isInteger(q.data.used)||!Number.isInteger(q.data.daily_limit))throw Error("usage unavailable");
+  var d=q.data;
+  var funnel='<p class="hint">إحصاءات الجلسات غير متاحة أو لم تُفعّل بعد.</p>';
+  if(!f.error&&f.data&&Number.isInteger(f.data.total)&&Number.isInteger(f.data.negotiated)&&Number.isInteger(f.data.inquiry_only)&&Number.isInteger(f.data.briefs)&&Array.isArray(f.data.by_type)){
+   var x=f.data,types=Object.keys(names).map(k=>{var row=x.by_type.find(t=>t.visitor_type===k)||{};return '<tr><td>'+esc(names[k])+'</td><td>'+number(row.total)+'</td><td>'+number(row.negotiated)+'</td><td>'+number(row.briefs)+'</td></tr>';}).join("");
+   funnel='<h3>جلسات الحوار خلال آخر '+number(days)+' يومًا</h3><div class="analyticsKpis">'+metric("بدأوا حوارًا",x.total,"جلسات متصفح فريدة بدأت خلال الفترة")+metric("دخلوا التفاوض",x.negotiated,"تفاوض مبدئي وفق اختيار الزائر أو مضمون طلبه")+metric("استفسارات فقط",x.inquiry_only,"لم تنتقل إلى التفاوض")+metric("خلاصات مكتملة",x.briefs,"جلسات بها خلاصة، لا تعني إرسالها")+metric("نسبة الانتقال",x.total?Math.round(x.negotiated*100/x.total):0,"بالمائة")+'</div><div class="tableScroll"><table class="dataTable analyticsTable"><caption>صفة الزائر التي اختارها بنفسه</caption><thead><tr><th>الفئة</th><th>الحوار</th><th>التفاوض</th><th>الخلاصات</th></tr></thead><tbody>'+types+'</tbody></table></div><p class="hint">هذه جلسات تقريبية وليست أشخاصًا فريدين؛ لا تُحتسب الأسئلة الشائعة دون حوار مباشر. لا تُخزّن نصوص الحوار أو هويات الزوار في هذه الإحصاءات.</p>';
+  }
+  slot.innerHTML='<h2>السفير الذكي للمؤتمر — الإدارة فقط</h2>'+funnel+'<h3>استهلاك الخدمة اليوم</h3><div class="analyticsKpis">'+metric("الطلبات المحتسبة اليوم",d.used,"تشمل محاولات API المحجوزة")+metric("الحد اليومي",d.daily_limit,"مستقل عن عداد تصحيح الطلاب")+metric("المتبقي",Math.max(0,d.daily_limit-d.used),"حتى بداية اليوم التالي UTC")+'</div><p class="hint">'+(d.enabled?"التشغيل مفعّل من إعدادات الإدارة":"التشغيل متوقف من إعدادات الإدارة")+' — لا يعرض العداد مبالغ الإنفاق الفعلية.</p>';
+ }catch(_){slot.textContent="السفير الذكي: الإحصاءات غير متاحة أو لم تُفعّل بعد.";}
+}
 async function load(){
  refresh.disabled=true;period.disabled=true;report.innerHTML="";status.textContent="جارٍ تحميل الإحصاءات…";
  try{
@@ -85,7 +102,7 @@ async function load(){
   if(!me||!["owner","admin"].includes(me.role)||me.active!==true)throw Error("FORBIDDEN");
   var r=await LEX_CLOUD.db().functions.invoke("admin-site-stats",{body:{days:Number(period.value),page:page}});
   if(r.error||!r.data?.ok)throw r.error||Error(r.data?.error||"unavailable");
-  render(r.data);status.textContent="آخر تحديث: "+date(r.data.until);
+  render(r.data);void ambassadorUsage();status.textContent="آخر تحديث: "+date(r.data.until);
  }catch(e){
   status.textContent=e.message==="FORBIDDEN"?"هذه الإحصاءات متاحة للمشرف المفوّض ومالك المنصة فقط.":"تعذر تحميل الإحصاءات. لا توجد أرقام مؤكدة لعرضها الآن؛ حاول التحديث.";
   report.innerHTML='<section class="panel"><a href="admin-login.html">تسجيل دخول المشرف</a></section>';
