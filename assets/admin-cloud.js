@@ -37,7 +37,7 @@ function label(k){return({recall:"الحفظ",understanding:"الفهم",applica
 function staffCourse(c){return c==="kw"?"kw-ku-law-104":c==="qa"?"qa-qu-lawc101-rights":null;}
 function countryName(c){return ({qa:"قطر",kw:"الكويت",eg:"مصر",sa:"السعودية",ae:"الإمارات"})[c]||"دولة أخرى";}
 function countryFlagSvg(c){
- if(c==="kw")return "🇰🇼";
+ if(c==="kw")return '<svg class="countryFlagSvg" viewBox="0 0 60 30" width="26" height="19" aria-hidden="true"><path fill="#007a3d" d="M0 0h60v10H0z"/><path fill="#fff" d="M0 10h60v10H0z"/><path fill="#ce1126" d="M0 20h60v10H0z"/><path fill="#000" d="M0 0l15 10v10L0 30z"/></svg>';
  return '<img class="countryFlagSvg" src="assets/flags/'+c+'.svg" width="26" height="19" alt="" aria-hidden="true">';
 }
 var academic=window.LEX_ACADEMIC;
@@ -155,7 +155,7 @@ function studentTree(list){
  // Group strictly by the recorded country AND university AND faculty AND year;
  // an empty college/year stays in a visible "incomplete data" branch.
  // A professor only precedes students enrolled in that professor's scoped subject.
- var countries=new Map([["qa",new Map()],["eg",new Map()],["sa",new Map()],["ae",new Map()]]),selected=state.selected,allEnrollments=new Set(
+ var countries=new Map([["qa",new Map()],["kw",new Map()],["eg",new Map()],["sa",new Map()],["ae",new Map()]]),selected=state.selected,allEnrollments=new Set(
   (state.enrollments||[]).map(function(e){return String(e.user_id)+"|"+String(e.course_id);})
  );
  function known(s){return String(s||"").trim()||"غير محدد — استكمل البيانات";}
