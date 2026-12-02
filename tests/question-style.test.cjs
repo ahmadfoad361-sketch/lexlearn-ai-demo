@@ -334,3 +334,25 @@ test('actual English majority variant preserves the judicial exception and indep
  const input={id:'rights-v1-s8-understanding',dimension:'understanding',prompt_en:raw};
  const out=style.prepare(input,'en');assert.ok(style.hasThreeParts(out));assert.match(out,/when a person lacks discernment/);assert.match(out,/court decision continuing guardianship or tutorship over property/);assert.match(out,/even if a court has imposed interdiction/);assert.equal(style.prepare({...input,prompt_en:raw+'\nAdditional requirement'},'en'),raw+'\nAdditional requirement');
 });
+
+test('scoped diagnostic respects stored registration consent without automatically requesting it again',async()=>{
+ const source=fs.readFileSync(require('node:path').join(__dirname,'../assets/scoped-student.js'),'utf8');
+ const code=source.slice(source.indexOf('async function startWithConsent()'),source.indexOf('let objectiveStatus='));
+ let decision=null,queryError=null,opened=0,paused=0,blocked=0;
+ const chain={select(){return this},eq(){return this},order(){return this},limit(){return this},async maybeSingle(){return {data:decision,error:queryError}}};
+ const check=new Function('db','profile','AI_TYPE','AI_NOTICE','open','showConsentDeclined','replace','el','t','link','btn','en','boot',code+'return startWithConsent;')({from:()=>chain},{id:'fixture'},'external_ai_grading','lexlearn-ai-grading-v1',async()=>opened++,()=>paused++,()=>blocked++,()=>({}),(ar,en)=>ar,()=>({}),()=>({}),false,()=>{});
+ decision={accepted:true,notice_version:'lexlearn-ai-grading-v1'};await check();
+ decision={accepted:false,notice_version:'lexlearn-ai-grading-v1'};await check();
+ decision=null;await check();
+ decision={accepted:true,notice_version:'obsolete'};await check();
+ queryError={};await assert.rejects(check(),/temporarily_unavailable/);
+ assert.deepEqual({opened,paused,blocked},{opened:1,paused:1,blocked:2});
+});
+test('Kuwait assessment includes server-backed reading and objective questions before free recall',()=>{
+ const source=fs.readFileSync(require('node:path').join(__dirname,'../assets/scoped-student.js'),'utf8');
+ assert.match(source,/db\.rpc\("lex_scoped_objective_v1"/);
+ assert.match(source,/function showObjective\(/);
+ assert.match(source,/function showDiagnosticResult\(/);
+ assert.match(source,/if\(o\.phase==="baseline"&&!\["completed","legacy"\]\.includes\(objectiveStatus\.status\)\)/);
+ assert.match(source,/لا تدخل هذه النسب في درجة الحفظ الحر/);
+});
