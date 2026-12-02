@@ -1,0 +1,30 @@
+name: Unified learner interface (staging only)
+on:
+  push:
+    branches: ['preview/unified-learner-ui-20261202']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shared-design:
+    if: github.ref == 'refs/heads/preview/unified-learner-ui-20261202'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate shared visual components and unchanged routing
+        run: |
+          node --check assets/learner-skill-card.js
+          node --check assets/scoped-student.js
+          node --check assets/student.js
+          node --check assets/student-en.js
+          node scripts/verify-unified-student-ui.cjs
+          node --test tests/question-style.test.cjs
+      - name: Build public staging artifact without publishing
+        run: |
+          node scripts/build-public.js
+          node scripts/verify-public-links.cjs
+          node scripts/security-public-boundary.cjs

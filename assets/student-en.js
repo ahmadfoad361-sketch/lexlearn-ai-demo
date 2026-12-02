@@ -134,17 +134,7 @@ function diagnosticSkillPercent(key){
  return null;
 }
 function simpleSkillCard(item){
- var value=diagnosticSkillPercent(item.key),known=value!==null;
- var valueText=known?value+"%":"Not measured yet";
- var recall=item.key==="recall";
- var cue=recall?"Remember the rule":"Explain the meaning";
- var practice=recall?"Recall the rule before opening the text.":"Explain why the rule applies, using your own example.";
- return "<article class='simpleSkill "+item.key+(known?"":" unmeasured")+"'>"+
- "<div class='skillCardHeading'><span class='skillSymbol' aria-hidden='true'>"+icon(item.icon)+"</span><div><b>"+esc(item.label)+"</b><span class='skillCue'>"+cue+"</span></div><span class='skillEstimate'>Preliminary estimate</span></div>"+
- "<div class='skillMeter' role='img' aria-label='"+esc(item.label+": "+valueText+" · Preliminary estimate")+"'>"+
- "<svg viewBox='0 0 120 120' aria-hidden='true' focusable='false'><circle class='skillRingTrack' cx='60' cy='60' r='51'/><circle class='skillRingValue' cx='60' cy='60' r='51' pathLength='100' stroke-dasharray='100' stroke-dashoffset='"+(known?100-value:100)+"'/></svg>"+
- "<div class='skillMeterValue' aria-hidden='true'><strong dir='ltr'>"+(known?value+"<small>%</small>":"—")+"</strong><span>"+(known?"Your starting point":"Not measured yet")+"</span></div></div>"+
- "<p class='skillPractice'>"+practice+"</p></article>";
+ return window.LEX_SKILL_CARD.render({key:item.key,value:diagnosticSkillPercent(item.key),lang:"en",period:"baseline"});
 }
 function skillCard(title,key,ic){
   var value=adaptiveValue(key);

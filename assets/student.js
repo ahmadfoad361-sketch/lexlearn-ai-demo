@@ -147,17 +147,7 @@ function diagnosticSkillPercent(key){
  return null;
 }
 function simpleSkillCard(item){
- var value=diagnosticSkillPercent(item.key),known=value!==null;
- var valueText=known?value+"%":"لم يُقَس بعد";
- var recall=item.key==="recall";
- var cue=recall?"تذكّر القاعدة":"اشرح المعنى";
- var practice=recall?"حاول تذكّر القاعدة قبل فتح النص.":"اشرح سبب القاعدة بمثال من عندك.";
- return "<article class='simpleSkill "+item.key+(known?"":" unmeasured")+"'>"+
- "<div class='skillCardHeading'><span class='skillSymbol' aria-hidden='true'>"+icon(item.icon)+"</span><div><b>"+esc(item.label)+"</b><span class='skillCue'>"+cue+"</span></div><span class='skillEstimate'>تقدير أولي</span></div>"+
- "<div class='skillMeter' role='img' aria-label='"+esc(item.label+": "+valueText+" · تقدير أولي")+"'>"+
- "<svg viewBox='0 0 120 120' aria-hidden='true' focusable='false'><circle class='skillRingTrack' cx='60' cy='60' r='51'/><circle class='skillRingValue' cx='60' cy='60' r='51' pathLength='100' stroke-dasharray='100' stroke-dashoffset='"+(known?100-value:100)+"'/></svg>"+
- "<div class='skillMeterValue' aria-hidden='true'><strong dir='ltr'>"+(known?value+"<small>%</small>":"—")+"</strong><span>"+(known?"نقطة بدايتك":"لم يُقَس بعد")+"</span></div></div>"+
- "<p class='skillPractice'>"+practice+"</p></article>";
+ return window.LEX_SKILL_CARD.render({key:item.key,value:diagnosticSkillPercent(item.key),lang:"ar",period:"baseline"});
 }
 function skillCard(title,key,ic){
  return "<div class='skill'><div class='skillHead'><span class='skillIcon'>"+icon(ic)+"</span>"+

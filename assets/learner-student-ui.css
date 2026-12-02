@@ -1,0 +1,24 @@
+/* Country-independent student typography and layout; no country or curriculum selectors. */
+body.learnerStudentUI{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+html[lang="en"] body.learnerStudentUI{font-family:Inter,Arial,sans-serif}
+body.learnerStudentUI :is(button,input,select,textarea){font-family:inherit}
+body.learnerStudentUI :is([lang="ar"],[lang="ar"] *){font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+.scopedStudent .topin{max-width:1180px;flex-wrap:wrap}
+.scopedStudent .topactions{flex-wrap:wrap}
+.scopedStudent .wrap{max-width:1100px}
+.scopedStudent .brand .mark{flex:none}
+.scopedStudent .stageCard,.scopedStudent .taskCard{padding:clamp(18px,3.5vw,30px);border-radius:24px;border:1px solid var(--lx-border);margin:16px 0;min-width:0;background:var(--lx-surface)}
+.scopedStudent .stageCard h1{font-size:clamp(26px,4vw,40px);margin:0 0 8px;line-height:1.5;overflow-wrap:anywhere}
+.scopedStudent .stageCard h2{margin:8px 0;font-size:clamp(20px,3vw,28px)}
+.scopedStudent .meta{color:var(--lx-muted);font-size:14px;overflow-wrap:anywhere}
+.scopedStudent .status{border-inline-start:4px solid var(--lx-accent);background:var(--lx-raised);padding:12px 16px;border-radius:12px;overflow-wrap:anywhere}
+.scopedStudent .taskCard .clearQuestionPrompt{white-space:pre-wrap;overflow-wrap:anywhere}
+.scopedStudent .taskCard label{display:block;color:var(--lx-ink);font-weight:700;margin:14px 0 8px}
+.scopedStudent .taskCard textarea{margin-block:8px 14px;min-height:145px}
+.scopedStudent .taskCard .lexAnswerPart textarea{min-height:84px}
+.scopedStudent .btn{min-height:46px;margin-block:6px;max-width:100%;white-space:normal}
+.scopedStudent button:disabled{opacity:.55;cursor:not-allowed}
+.scopedStudent .scopedActions{display:flex;gap:12px;flex-wrap:wrap}
+.scopedStudent .skillEstimateNote{color:var(--lx-muted)}
+.scopedStudent .taskCard .feedback{border-inline-start:3px solid var(--lx-accent);padding:14px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:620px){.scopedStudent .stageCard,.scopedStudent .taskCard{border-radius:18px}.scopedStudent .topin{gap:8px}.scopedStudent .scopedActions .btn{flex:1 1 100%}}

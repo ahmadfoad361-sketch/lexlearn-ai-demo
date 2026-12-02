@@ -31,6 +31,7 @@ try{
 try{
  const tracked=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
  const infrastructure=new Set([
+'scripts/verify-unified-student-ui.cjs','.github/workflows/unified-student-ui-qa.yml',
 'scripts/verify-learning-rounds-browser.cjs','tests/learning-rounds.test.cjs','.github/workflows/learning-rounds-qa.yml',
 'scripts/verify-study-coach.cjs','scripts/verify-study-coach-browser.cjs','.github/workflows/study-coach-browser-qa.yml',
   '.github/workflows/pages.yml','.github/workflows/public-release-security.yml',
