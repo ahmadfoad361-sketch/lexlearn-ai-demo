@@ -325,3 +325,6 @@ html[data-learner-theme] .topLink#logout{width:auto;min-height:44px;padding:6px 
 .studentTransferDialog [hidden]{display:none!important}
 .studentTransferDialog [data-status]{grid-column:1/-1}
 html[data-theme="dark"] .studentTransferDialog,body.dark .studentTransferDialog{background:#111d31;color:#f9f4ef}
+
+.studentTreeNode.level-country.country-kw{--country-accent:#007a3d;--country-tint:#d8eee3}
+html[data-learner-theme=dark] .studentTreeNode.level-country.country-kw{--country-accent:#83c4a5}
