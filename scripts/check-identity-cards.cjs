@@ -86,3 +86,31 @@ assert.match(pdfSource,/Math.min\(130\/naturalLogoW,110\/naturalLogoH\)/);
 assert.match(pdfSource,/return pdf\(bytes,canvas.width,canvas.height\)/);
 assert.doesNotMatch(source("assets/student-identity.js"),/style.zoom/);
 assert.doesNotMatch(source("assets/instructor-card.js"),/style.zoom/);
+
+/* Simulate canvas drawing to verify the printed card's geometry without real student data. */
+async function verifyPrintGeometry(){
+ const operations=[];
+ const drawing={font:"",measureText(v){return {width:String(v).length*(parseInt(this.font.match(/\d+px/)?.[0]||"20")*.53)}},
+ fillText(t,x,y){operations.push({type:"text",t,x,y})},
+ drawImage(img,x,y,width,height){operations.push({type:"image",src:img.src,x,y,width,height})},
+ fillRect(x,y,width,height){if(width>=200&&width===height&&y>800)operations.push({type:"qr",x,y,width,height})},
+ createLinearGradient(){return {addColorStop(){}}},scale(){},beginPath(){},roundRect(){},fill(){},stroke(){},strokeRect(){},save(){},restore(){},arc(){},clip(){}};
+ const canvas={width:0,height:0,getContext(){return drawing},toDataURL(){return "data:image/jpeg;base64,AA=="}};
+ class FixtureImage{async decode(){this.naturalWidth=2048;this.naturalHeight=1788;}}
+ const root={LEX_CARD_BRAND:ctx.window.LEX_CARD_BRAND,qrcode:()=>({addData(){},make(){},getModuleCount(){return 85},isDark(){return false}})};
+ root.qrcode.stringToBytesFuncs={"UTF-8":()=>[]};
+ vm.runInNewContext(pdfSource,{window:root,document:{fonts:{ready:Promise.resolve()},createElement(){return canvas}},Image:FixtureImage,TextEncoder,Blob,atob});
+ const api={number:()=>"LL-000001",payload:()=>JSON.stringify({fixture:true})};
+ for(const name of ["طالب تجريبي","اسم طالب تجريبي طويل لاختبار البطاقة عند طباعة بيانات أكاديمية متعددة الاسم الأخير"]){
+  operations.length=0;
+  const out=await root.LEX_CARD_PDF.create({display_name:name,username:"qa-fixture",university:"جامعة الكويت",faculty:"كلية الحقوق",academic_section:"القانون الخاص",year_label:"السنة الأولى"},api);
+  const logo=operations.find(x=>x.type==="image"&&x.src.includes("lexlearn-x"));
+  const qr=operations.find(x=>x.type==="qr"),login=operations.find(x=>x.type==="text"&&x.t==="qa-fixture");
+  assert.ok(Math.abs(logo.width/logo.height-2048/1788)<0.000001);
+  assert.ok(qr&&login&&login.y>qr.y+qr.height&&login.y<1410);
+  assert.ok(operations.some(x=>x.t==="جامعة الكويت"));
+  assert.equal(canvas.width,2100);assert.equal(canvas.height,2960);assert.equal(out.type,"application/pdf");
+ }
+ console.log("PASS simulated high-resolution A6 geometry, logo ratio, QR clearance and Kuwait affiliation");
+}
+verifyPrintGeometry().catch(error=>{console.error(error);process.exitCode=1;});
