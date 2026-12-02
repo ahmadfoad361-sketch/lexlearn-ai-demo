@@ -3,6 +3,7 @@
 html[data-learner-theme] #showcaseApp .stageCard{
  border-width:1px;
  border-style:solid;
+ border-radius:18px;
 }
 html[data-learner-theme] #showcaseApp .stageCard .btn.primary{
  border-width:1px;
@@ -37,4 +38,8 @@ html[data-learner-theme="dark"] #showcaseApp .stageCard:has(textarea)>h2::before
 }
 html[data-learner-theme] #showcaseApp .stageCard .choices .choice{
  min-height:54px;
+}
+
+@media(max-width:600px){
+ html[data-learner-theme] #showcaseApp .stageCard{border-radius:15px}
 }

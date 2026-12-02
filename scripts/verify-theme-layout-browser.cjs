@@ -9,6 +9,7 @@ async function snapshot(page){return page.evaluate(props=>{
   return {element:e.id||e.tagName+'.'+e.className,index:i,layout:read(e),pseudo,value:e.matches('textarea,input,select')?e.value:null};
  });
 },geometry);}
+const geometryFailures=[];
 async function compare(page,label){
  await page.locator('#learnerThemeToggle').focus();await page.mouse.move(0,0);
  assert.equal(await page.locator('html').getAttribute('data-learner-theme'),'light');
@@ -24,9 +25,9 @@ async function compare(page,label){
   if(JSON.stringify(l.pseudo)!==JSON.stringify(d.pseudo))differences.push({element:l.element,pseudo:[l.pseudo,d.pseudo]});
   assert.equal(l.value,d.value,label+' theme switching must preserve the answer');
  }
- if(differences.length)throw Error(label+' geometry mismatch '+JSON.stringify(differences.slice(0,20)));
+ if(differences.length){geometryFailures.push({label,differences});console.log('LAYOUT_DIFF '+label+' '+JSON.stringify(differences.slice(0,12)));}
  await page.locator('#learnerThemeToggle').click();
- console.log('PASS '+label+': color changes, all visible component dimensions and answer values stay fixed');
+ if(!differences.length)console.log('PASS '+label+': color changes, all visible component dimensions and answer values stay fixed');
 }
 function answerParts(country,lang){return country==='qa'?(lang==='ar'?['تبدأ شخصية الإنسان بتمام ولادته حيًا.','تنتهي الشخصية القانونية بموته.','الحمل المستكن أهل لثبوت الحقوق التي لا يحتاج سببها إلى قبول، بشرط تمام ولادته حيًا.']:['Human legal personality begins with complete live birth.','Legal personality ends at death.','The unborn child can acquire rights whose causes require no acceptance, provided complete live birth occurs.']):(lang==='ar'?['قاعدة آمرة لا يجوز الاتفاق على خلافها.','رضا الطرفين لا يكفي لمخالفة القاعدة الآمرة.','لا نحدد نوع الجزاء من المعطيات وحدها؛ يلزم النص المنطبق.']:['A mandatory rule cannot be overridden by agreement.','Mutual consent is insufficient to override a mandatory rule.','The sanction depends on the applicable provision; do not invent a penalty.']);}
 (async()=>{
@@ -62,6 +63,7 @@ function answerParts(country,lang){return country==='qa'?(lang==='ar'?['تبدأ
   assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>window.__themeQaCalls.length),country==='kw'?0:1);
   cases++;await context.close();
  }
+ assert.equal(geometryFailures.length,0,'Light/dark geometry mismatch; inspect LAYOUT_DIFF records');
  console.log('PASS light/dark geometry and typography parity: '+cases+' journeys, 12 states each, zero external requests or student writes.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
