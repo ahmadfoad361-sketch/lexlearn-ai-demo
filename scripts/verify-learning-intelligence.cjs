@@ -180,7 +180,7 @@ console.log('Student progress presentation checks passed.');
  const end=demo.indexOf("\nfunction diagnosticMistakeReview(){",begin);
  assert.ok(begin>=0&&end>begin,"scoped completion function exists");
  const memory=new Map();
- const sample={requestId:"new-attempt",lang:"ar",
+ const sample={requestId:"new-attempt",lang:"ar",GUIDE:"lexlearn-showcase-first-session-v1",
   sessionStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}};
  vm.createContext(sample);vm.runInContext(demo.slice(begin,end),sample);
  const key="lexlearn-showcase-first-session-v1";
@@ -188,14 +188,18 @@ console.log('Student progress presentation checks passed.');
  assert.equal(sample.completedGuidedPractice(),false,"a prior attempt must not complete a new attempt");
  memory.set(key,JSON.stringify({completed:true,lang:"ar",attemptId:"new-attempt",at:Date.now()}));
  assert.equal(sample.completedGuidedPractice(),true,"the current attempt may be completed");
- assert.ok(demo.includes("sessionStorage.removeItem(\"lexlearn-showcase-first-session-v1\")"),"new test clears the marker");
+ sample.GUIDE="lexlearn-showcase-first-session-kw-v2";
+ assert.equal(sample.completedGuidedPractice(),false,"Qatar completion cannot complete the Kuwait attempt");
+ memory.set(sample.GUIDE,JSON.stringify({completed:true,lang:"ar",attemptId:"new-attempt",at:Date.now()}));
+ assert.equal(sample.completedGuidedPractice(),true,"Kuwait completion belongs to its own attempt and marker");
+ assert.ok(demo.includes("sessionStorage.removeItem(GUIDE)"),"new test clears the marker");
  assert.ok(demo.includes("showcase-level1.html")&&demo.includes("showcase-level1-en.html"),"public preview links use correct routes");
  assert.ok(!demo.includes("(ar?'program.html':'program-en.html')+'?demo=1&start=1&preview=stage1"),"do not route previews to authenticated programs");
 
  const reviewStart=demo.indexOf("function diagnosticMistakeReview(){");
  const reviewEnd=demo.indexOf("\nfunction resultScreen(){",reviewStart);
  assert.ok(reviewStart>=0&&reviewEnd>reviewStart,"post-diagnostic review exists");
- const review={questions:[{q:"What begins personality?",opts:["Born alive","Born adult"],a:0}],answers:[{correct:false,selected:1}],
+ const review={content:null,questions:[{q:"What begins personality?",opts:["Born alive","Born adult"],a:0}],answers:[{correct:false,selected:1}],
   tr:(ar)=>ar,esc:x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")};
  vm.createContext(review);vm.runInContext(demo.slice(reviewStart,reviewEnd),review);
  const mistakes=review.diagnosticMistakeReview();

@@ -22,3 +22,10 @@ assert.deepEqual(metrics(questions.map(q=>q.a)),{recall:100,understanding:100});
 assert.deepEqual(metrics(questions.map(q=>(q.a+1)%3)),{recall:0,understanding:0});
 assert.equal(picker.options('kw','Kuwait')[0].value,'جامعة الكويت');
 console.log('PASS: production project, country isolation, enrollment denial and Kuwait choice indicators.');
+
+// Country data cannot reintroduce its own page layout. Both language entries share one renderer.
+const fs=require("node:fs");
+assert.equal(fs.readFileSync("assets/showcase.js","utf8"),fs.readFileSync("assets/showcase-en.js","utf8"));
+assert.ok(!/innerHTML|createElement|onclick|querySelector/.test(fs.readFileSync("assets/kuwait-showcase.js","utf8")),"Kuwait is a content pack, not an independent renderer");
+const content=require("../assets/kuwait-showcase.js");
+for(const mode of ["recall","understanding","balanced","foundation"]){const tasks=content.plan(mode);assert.equal(tasks.length,4);assert.ok(tasks.some(x=>x.type==="free")&&tasks.some(x=>x.type==="choice"));assert.ok(!JSON.stringify(tasks).match(/Article 39|المادة 39|Qatar|القطري/),"Kuwait practice must not inherit Qatar material");}
