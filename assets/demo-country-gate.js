@@ -44,6 +44,8 @@ function choose(message){
  app.innerHTML='<main style="max-width:480px;margin:8vh auto;padding:24px"><section class="stageCard" style="padding:24px;border-radius:18px"><img src="assets/lexlearn-logo.svg" alt="LexLearn" width="60" height="60"><h1>'+tr("اختر الدولة","Choose your country")+'</h1><p>'+tr("رجاء اختيار الدولة لتجربة الديمو الخاص بها","Please select a country to try its demo.")+'</p><form id="lexCountryForm" novalidate><label for="lexCountrySelect">'+tr("الدولة","Country")+'</label><select id="lexCountrySelect" required style="display:block;width:100%;padding:12px;margin:10px 0;font:inherit;color:inherit;background:var(--card,transparent);border:1px solid currentColor;border-radius:10px"><option value="">'+tr("اختر الدولة","Select a country")+'</option><option value="qa">'+packs.qa[lang]+'</option><option value="kw">'+packs.kw[lang]+'</option></select><p id="lexCountryMessage" role="alert" aria-live="polite" style="min-height:1.5em"></p><button type="submit" class="btn primary" style="width:100%">'+tr("ابدأ الديمو","Start demo")+'</button></form><p><a href="'+(ar?"index.html":"index-en.html")+'">'+tr("العودة للرئيسية","Back to home")+'</a></p></section></main>';
  const msg=doc.getElementById("lexCountryMessage"),select=doc.getElementById("lexCountrySelect");
  msg.textContent=message||"";
+ const requested=new URLSearchParams(location.search).get("country");
+ if(requested&&decision(requested,false,false)==="allowed")select.value=requested;
  select.addEventListener("change",()=>{msg.textContent="";});
  doc.getElementById("lexCountryForm").addEventListener("submit",e=>{
   e.preventDefault();const country=select.value;const state=decision(country,false,false);
