@@ -28,8 +28,14 @@ function logo(name){
  // Only institution-approved copies hosted in the LexLearn site are accepted.
  return typeof path==="string"&&/^assets\/university-logos\/[a-z0-9-]+\.(?:svg|png|webp)$/.test(path)?path:"";
 }
+function universityText(name){
+ const item=root.LEX_UNIVERSITY_BRANDS?.find(name);
+ return item?.id==="kw-ku"||entry(name)?.key==="ku"?{ar:"جامعة الكويت",en:"Kuwait University"}:null;
+}
 function mark(name){
- const url=logo(name),fallback='<span class="cardUniversityInitials">'+esc(initials(name))+'</span>';
+ const url=logo(name),text=universityText(name);
+ if(text&&!url)return '<span class="cardUniversityTextOnly" aria-label="'+esc(text.ar+" — "+text.en)+'"><strong lang="ar" dir="rtl">'+esc(text.ar)+'</strong><small lang="en" dir="ltr">'+esc(text.en)+'</small></span>';
+ const fallback='<span class="cardUniversityInitials">'+esc(initials(name))+'</span>';
  return '<span class="cardUniversityMark'+(url?' cardUniversityMarkLogo':'')+'" aria-label="'+esc(name)+'">'+fallback+
  (url?'<img class="universityOfficialLogo" src="'+esc(url)+'" alt="" crossorigin="anonymous" loading="eager" decoding="async">':'')+'</span>';
 }
@@ -50,12 +56,12 @@ function universityBlock(name,faculty){
  // University identity is communicated by its crest alone. The text
  // remains available to screen readers and in the QR/profile, not duplicated
  // alongside the emblem on the card.
- return (name?'<div class="cardAffiliation cardAffiliationCrestOnly">'+mark(name)+'</div>':'')+
+ return (name?'<div class="cardAffiliation cardAffiliationCrestOnly'+(universityText(name)&&!logo(name)?' cardAffiliationTextOnly':'')+'">'+mark(name)+'</div>':'')+
  (faculty?'<p class="cardFacultyStandalone">'+esc(faculty)+'</p>':'');
 }
 function nameClass(value){
  const length=String(value||"").length;
  return length>48?"cardName cardNameXL":length>29?"cardName cardNameLong":"cardName";
 }
-root.LEX_CARD_BRAND={entry:entry,initials:initials,logo:logo,mark:mark,wordmark:wordmark,brandHeader:brandHeader,universityBlock:universityBlock,nameClass:nameClass};
+root.LEX_CARD_BRAND={entry:entry,initials:initials,logo:logo,universityText:universityText,mark:mark,wordmark:wordmark,brandHeader:brandHeader,universityBlock:universityBlock,nameClass:nameClass};
 })(window);

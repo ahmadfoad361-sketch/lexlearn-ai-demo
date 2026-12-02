@@ -77,3 +77,10 @@ html{--id-bg:#f7f3ee;--id-panel:#fffdfa;--id-ink:#18253b;--id-muted:#526077;--id
   .identityCard .cardAffiliationCrestOnly{min-height:110px}
   .identityCard .cardAffiliationCrestOnly .cardUniversityMark{width:98px;height:98px;min-width:98px;flex-basis:98px}
 }
+
+/* Kuwait's academic affiliation is descriptive text, not an institutional mark. */
+.identityCard .cardAffiliation.cardAffiliationTextOnly{align-self:stretch;width:100%;min-width:0;min-height:100px;margin:12px auto 3px;padding:12px 10px;border:1px solid #ded4bf;border-radius:14px;background:#f5f0e9;box-shadow:none}
+.identityCard .cardUniversityTextOnly{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;color:#172641;text-align:center}
+.identityCard .cardUniversityTextOnly strong{font:800 21px/1.5 Tahoma,Arial,sans-serif;color:#172641}
+.identityCard .cardUniversityTextOnly small{font:600 13px/1.5 Tahoma,Arial,sans-serif;color:#536078!important}
+@media(max-width:390px){.identityCard .cardUniversityTextOnly strong{font-size:19px}.identityCard .cardUniversityTextOnly small{font-size:12px}}

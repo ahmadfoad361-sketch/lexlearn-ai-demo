@@ -60,8 +60,14 @@ assert.equal(ctx.window.LEX_UNIVERSITY_BRANDS.find("جامعة الكويت","kw
 assert.equal(ctx.window.LEX_UNIVERSITY_BRANDS.find("Kuwait University").id,"kw-ku");
 assert.equal(ctx.window.LEX_UNIVERSITY_BRANDS.initials("جامعه الكويت"),"KU");
 assert.equal(ctx.window.LEX_CARD_BRAND.logo("جامعة الكويت"),"");
-assert.match(ctx.window.LEX_CARD_BRAND.universityBlock("جامعة الكويت","كلية الحقوق"),/cardUniversityInitials">KU<\/span>/);
-assert.match(ctx.window.LEX_IDENTITY.card({...student,university:"جامعة الكويت",country_code:"kw"}),/cardUniversityInitials">KU<\/span>/);
+for(const name of ["جامعة الكويت","جامعه الكويت","Kuwait University"]){
+ const mark=ctx.window.LEX_CARD_BRAND.universityBlock(name,"كلية الحقوق");
+ assert.match(mark,/cardAffiliationTextOnly/);assert.match(mark,/جامعة الكويت/);assert.match(mark,/Kuwait University/);assert.doesNotMatch(mark,/universityOfficialLogo|cardUniversityInitials/);
+ const sc=ctx.window.LEX_IDENTITY.card({...student,university:name,country_code:"kw"});
+ assert.match(sc,/cardUniversityTextOnly/);
+}
+assert.match(ctx.window.LEX_INSTRUCTOR_CARD.card({...professor,university:"Kuwait University"}),/cardUniversityTextOnly/);
+assert.match(pdfSource,/universityText\.ar/);assert.match(pdfSource,/universityText\.en/);
 ctx.window.LEX_UNIVERSITY_LOGOS={ku:"https://untrusted.example/logo.png"};
 assert.equal(ctx.window.LEX_CARD_BRAND.logo("جامعة الكويت"),"");
 ctx.window.LEX_UNIVERSITY_LOGOS={ku:"assets/university-logos/kuwait-university.png"};

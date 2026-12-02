@@ -73,7 +73,13 @@ async function create(p,cardApi){
    logoReady=true;
   }catch(_){}
  }
- if(!logoReady){
+ var universityText=brand?.universityText(p.university);
+ if(!logoReady&&universityText){
+  c.textAlign='center';c.direction='rtl';c.fillStyle='#172641';c.font='bold 45px Tahoma,Arial';
+  c.fillText(universityText.ar,525,panelTop+72,800);
+  c.direction='ltr';c.fillStyle='#536078';c.font='bold 31px Tahoma,Arial';
+  c.fillText(universityText.en,525,panelTop+121,800);
+ }else if(!logoReady){
   c.fillStyle='#fff';c.strokeStyle='#c9b88e';
   c.beginPath();c.roundRect(465,panelTop+15,120,120,20);c.fill();c.stroke();
   c.direction='ltr';c.textAlign='center';c.fillStyle='#8a1f39';c.font='bold 31px Tahoma,Arial';
