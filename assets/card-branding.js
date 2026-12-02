@@ -2,6 +2,7 @@
    Approved official logo assets can be supplied in LEX_UNIVERSITY_LOGOS (same-origin paths). */
 (function(root){"use strict";
 const aliases=[
+ {key:"ku",pattern:/^(?:kuwait university|جامعة الكويت|جامعه الكويت)$/i,short:"KU"},
  {key:"qu",pattern:/^(?:qatar university|جامعة قطر|جامعه قطر)$/i,short:"QU"},
  {key:"lusail",pattern:/^(?:lusail university|جامعة لوسيل|جامعه لوسيل|لوسيل)$/i,short:"LU"},
  {key:"ajman",pattern:/^(?:ajman university|جامعة عجمان|جامعه عجمان)$/i,short:"AU"},
@@ -22,6 +23,7 @@ function logo(name){
  const official=root.LEX_UNIVERSITY_BRANDS?.url(name);
  if(official)return official;
  const item=entry(name),urls=root.LEX_UNIVERSITY_LOGOS||{};
+ if(item?.key==="ku")return ""; // The shared registry is the sole approved-logo path for Kuwait.
  const path=item&&urls[item.key];
  // Only institution-approved copies hosted in the LexLearn site are accepted.
  return typeof path==="string"&&/^assets\/university-logos\/[a-z0-9-]+\.(?:svg|png|webp)$/.test(path)?path:"";

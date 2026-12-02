@@ -4,6 +4,7 @@
  * It is not a university-issued ID or institutional endorsement. */
 (function(root){"use strict";
 const registry=[
+ ["kw-ku","kw",["Kuwait University","جامعة الكويت","جامعه الكويت"]],
  ["qa-qu","qa",["Qatar University","جامعة قطر","جامعه قطر"]],
  ["qa-lusail","qa",["Lusail University","جامعة لوسيل","جامعه لوسيل","لوسيل"]],
  ["qa-hbku","qa",["Hamad Bin Khalifa University","جامعة حمد بن خليفة","جامعه حمد بن خليفه"]],
@@ -34,18 +35,24 @@ function find(name,country){
  const k=norm(name);
  if(!k)return null;
  if(country&&map.has(country+":"+k))return map.get(country+":"+k);
- for(const c of ["qa","ae","eg"])if(map.has(c+":"+k))return map.get(c+":"+k);
+ for(const c of ["qa","ae","eg","kw"])if(map.has(c+":"+k))return map.get(c+":"+k);
  return null;
 }
 function url(name,country){
  const item=find(name,country),base=root.LEX_CONFIG?.supabaseUrl;
+ // Kuwait University requires authorization for use of its official emblem.
+ // An institution-approved, same-origin logo can be configured once permission is documented.
+ if(item?.id==="kw-ku"){
+  const approved=root.LEX_UNIVERSITY_LOGOS?.ku;
+  return typeof approved==="string"&&/^assets\/university-logos\/kuwait-university\.(?:svg|png|webp)$/.test(approved)?approved:"";
+ }
  if(!item||typeof base!=="string"||!/^https:\/\/[-a-z0-9.]+\.supabase\.co\/?$/i.test(base))return "";
  return base.replace(/\/$/,"")+"/functions/v1/university-brand?id="+encodeURIComponent(item.id)+"&rev=crest-20261030";
 }
 function initials(value){
  const item=find(value),v=item?.id;
  if(v){
-  const known={"qa-qu":"QU","qa-lusail":"LU","qa-hbku":"HBKU","qa-udst":"UDST","qa-doha":"DI",
+  const known={"kw-ku":"KU","qa-qu":"QU","qa-lusail":"LU","qa-hbku":"HBKU","qa-udst":"UDST","qa-doha":"DI",
   "ae-ajman":"AU","ae-sharjah":"UOS","ae-uaeu":"UAEU","ae-adu":"ADU","ae-zayed":"ZU","ae-alain":"AAU","ae-dubai":"UD","ae-city":"CUA","ae-alwasl":"AWU","ae-alqasimia":"AQU",
   "eg-tanta":"TU","eg-ainshams":"ASU","eg-cairo":"CU","eg-mansoura":"MU","eg-zagazig":"ZU","eg-benha":"BU"};
   return known[v]||"UNI";

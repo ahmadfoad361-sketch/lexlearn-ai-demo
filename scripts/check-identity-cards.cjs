@@ -56,4 +56,16 @@ assert.match(ctx.window.LEX_CARD_BRAND.logo("جامعة طنطا"),/eg-tanta.*cr
 assert.doesNotMatch(pdfSource,/fillText\(String\(p\.university/);
 assert.match(pdfSource,/standalone university crest/i);
 
+assert.equal(ctx.window.LEX_UNIVERSITY_BRANDS.find("جامعة الكويت","kw").id,"kw-ku");
+assert.equal(ctx.window.LEX_UNIVERSITY_BRANDS.find("Kuwait University").id,"kw-ku");
+assert.equal(ctx.window.LEX_UNIVERSITY_BRANDS.initials("جامعه الكويت"),"KU");
+assert.equal(ctx.window.LEX_CARD_BRAND.logo("جامعة الكويت"),"");
+assert.match(ctx.window.LEX_CARD_BRAND.universityBlock("جامعة الكويت","كلية الحقوق"),/cardUniversityInitials">KU<\/span>/);
+assert.match(ctx.window.LEX_IDENTITY.card({...student,university:"جامعة الكويت",country_code:"kw"}),/cardUniversityInitials">KU<\/span>/);
+ctx.window.LEX_UNIVERSITY_LOGOS={ku:"https://untrusted.example/logo.png"};
+assert.equal(ctx.window.LEX_CARD_BRAND.logo("جامعة الكويت"),"");
+ctx.window.LEX_UNIVERSITY_LOGOS={ku:"assets/university-logos/kuwait-university.png"};
+assert.equal(ctx.window.LEX_CARD_BRAND.logo("جامعة الكويت"),"assets/university-logos/kuwait-university.png");
+assert.match(ctx.window.LEX_CARD_BRAND.universityBlock("جامعة الكويت","كلية الحقوق"),/universityOfficialLogo/);
+delete ctx.window.LEX_UNIVERSITY_LOGOS;
 console.log("PASS branded student/faculty identity, selected university, QR username, no password, PDF payload");
