@@ -159,3 +159,11 @@ html{--id-bg:#f7f3ee;--id-panel:#fffdfa;--id-ink:#18253b;--id-muted:#526077;--id
 .identityCard h2.cardName{display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:unset;-webkit-box-orient:initial;height:auto;max-height:none;min-height:0;padding:3px 0 4px;line-height:1.6;letter-spacing:normal;overflow-wrap:anywhere;word-break:normal;font-family:Tahoma,Arial,sans-serif;font-weight:800;color:#172641!important;-webkit-text-fill-color:#172641!important;-webkit-text-stroke:0!important;text-shadow:none!important;filter:none!important;opacity:1}
 .identityCard .cardWordLex,.identityCard .cardWordLearn{-webkit-text-stroke:0!important}
 @media print{.cardPrintPage .identityCard h2.cardName{line-height:1.55;padding:1px 0 2px}}
+
+/* Identity text flow — prevent overlap when the A6 preview has a constrained height. */
+.identityCard{min-height:min-content}
+.identityCard > h2.cardName{position:static;flex:0 0 auto;display:block;width:100%;height:auto;min-height:0;max-height:none;box-sizing:border-box;margin:3px 0 0!important;padding:2px 0 3px;line-height:1.5;overflow:visible;overflow-wrap:anywhere;text-align:center}
+.identityCard > .cardNumber{position:static;flex:0 0 auto;display:block;align-self:center;box-sizing:border-box;line-height:1.5;margin:3px 0 5px!important;padding:0;white-space:nowrap}
+.identityCard > .cardFooter{flex-shrink:0}
+.cardPrintPage .identityCard > h2.cardName{line-height:1.4;padding:1px 0 2px}
+.cardPrintPage .identityCard > .cardNumber{margin:1mm 0 1mm!important}
