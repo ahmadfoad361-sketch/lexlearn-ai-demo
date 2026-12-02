@@ -108,7 +108,7 @@ function showObjective(o,s){
   let selected=null;const field=el("fieldset",undefined,"objectiveChoices");
   field.appendChild(el("legend",t("اختر إجابة","Choose an answer")));
   [...options,t("لا أدري","Not sure")].forEach((value,index)=>{const label=el("label",undefined,"objectiveChoice"),radio=el("input");radio.type="radio";radio.name="objectiveAnswer";radio.value=String(index===3?-1:index);radio.onchange=()=>{selected=Number(radio.value);message.hidden=true;};label.append(radio,el("span",value));field.appendChild(label);});
-  box.appendChild(field);button=btn(t("حفظ والانتقال للسؤال التالي","Save and continue"),()=>{if(selected===null){message.textContent=t("اختر إجابة أو «لا أدري».","Choose an answer or Not sure.");message.hidden=false;return;}advance("answer",s.slot,selected);});
+  box.appendChild(field);button=btn(t("حفظ والانتقال للسؤال التالي","Save and continue"),()=>{if(selected===null){message.textContent=t("اختر إجابة أو «لا أدري».","Choose an answer or Not sure.");message.hidden=false;return;}return advance("answer",s.slot,selected);});
  }
  box.append(button,message);replace(heading,info,box);appendPrivacy();
 }
