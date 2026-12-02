@@ -126,3 +126,14 @@ html{--id-bg:#f7f3ee;--id-panel:#fffdfa;--id-ink:#18253b;--id-muted:#526077;--id
 .cardPrintPage .identityCard .cardLogin{font-size:8pt;margin:.5mm 0 1mm!important}
 .cardPrintPage .identityCard .cardFooter{font-size:7pt;line-height:1.4}
 @media print{.cardPrintPage .identityCard{margin:2mm auto 0!important;border-radius:4mm;box-shadow:none!important}.cardPrintPage,.cardPrintPage .identityCard,.cardPrintPage .identityCard *{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}}
+
+/* Print identity: unboxed brand on navy and a neutral KU square. */
+.identityCard .cardBrandLine{background:transparent;border:0;border-radius:0;box-shadow:none;padding:8px 0}
+.identityCard .cardTop .cardLogoX{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)!important}
+.identityCard .cardWordLex,.identityCard .cardWordLearn{-webkit-text-stroke:1px #fff;paint-order:stroke fill}
+.identityCard .cardAffiliation.cardAffiliationKU{min-width:88px;min-height:88px;align-self:center;margin:7px auto 2px;padding:3px;background:transparent;border:0}
+.identityCard .cardAffiliationKU .cardUniversityKU{background:#fff;border:1px solid #bda16a;border-radius:12px;color:#172641;box-shadow:none}
+.identityCard .cardAffiliationKU .cardUniversityInitials{font-size:27px;font-weight:800}
+.cardPrintPage .identityCard .cardBrandLine{padding:2mm 0}
+.cardPrintPage .identityCard .cardAffiliation.cardAffiliationKU{min-width:22mm;min-height:22mm;margin:1.5mm auto .5mm}
+.cardPrintPage .identityCard .cardAffiliationKU .cardUniversityInitials{font-size:19pt}

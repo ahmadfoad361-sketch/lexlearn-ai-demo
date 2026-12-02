@@ -34,7 +34,7 @@ function universityText(name){
 }
 function mark(name){
  const url=logo(name),text=universityText(name);
- if(text&&!url)return '<span class="cardUniversityTextOnly" aria-label="'+esc(text.ar+" — "+text.en)+'"><strong lang="ar" dir="rtl">'+esc(text.ar)+'</strong><small lang="en" dir="ltr">'+esc(text.en)+'</small></span>';
+ if(text&&!url)return '<span class="cardUniversityMark cardUniversityKU" aria-label="'+esc(text.ar+" — "+text.en)+'"><span class="cardUniversityInitials" dir="ltr" lang="en">KU</span></span>';
  const fallback='<span class="cardUniversityInitials">'+esc(initials(name))+'</span>';
  return '<span class="cardUniversityMark'+(url?' cardUniversityMarkLogo':'')+'" aria-label="'+esc(name)+'">'+fallback+
  (url?'<img class="universityOfficialLogo" src="'+esc(url)+'" alt="" crossorigin="anonymous" loading="eager" decoding="async">':'')+'</span>';
@@ -56,7 +56,7 @@ function universityBlock(name,faculty){
  // University identity is communicated by its crest alone. The text
  // remains available to screen readers and in the QR/profile, not duplicated
  // alongside the emblem on the card.
- return (name?'<div class="cardAffiliation cardAffiliationCrestOnly'+(universityText(name)&&!logo(name)?' cardAffiliationTextOnly':'')+'">'+mark(name)+'</div>':'')+
+ return (name?'<div class="cardAffiliation cardAffiliationCrestOnly'+(universityText(name)&&!logo(name)?' cardAffiliationKU':'')+'">'+mark(name)+'</div>':'')+
  (faculty?'<p class="cardFacultyStandalone">'+esc(faculty)+'</p>':'');
 }
 function nameClass(value){

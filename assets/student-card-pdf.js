@@ -20,9 +20,15 @@ async function create(p,cardApi){
  var naturalLogoW=logo.naturalWidth||2048,naturalLogoH=logo.naturalHeight||1788;
  var logoScale=Math.min(130/naturalLogoW,110/naturalLogoH),logoW=naturalLogoW*logoScale,logoH=naturalLogoH*logoScale;
  var lockupWidth=logoW+30+w1+w2,lockupLeft=525-lockupWidth/2;
- c.fillStyle='#f9f4ef';c.beginPath();c.roundRect(lockupLeft-34,52,lockupWidth+68,150,24);c.fill();
- c.drawImage(logo,lockupLeft,127-logoH/2,logoW,logoH);
- var tx=lockupLeft+logoW+30;c.fillStyle='#142b5f';c.fillText(lex,tx,151);
+ // White contour follows the original transparent artwork, not a background box.
+ c.save();c.shadowColor='#ffffff';c.shadowBlur=0;
+ for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2],[1.4,1.4],[-1.4,1.4],[1.4,-1.4],[-1.4,-1.4]]){
+  c.shadowOffsetX=dx;c.shadowOffsetY=dy;c.drawImage(logo,lockupLeft,127-logoH/2,logoW,logoH);
+ }
+ c.restore();c.drawImage(logo,lockupLeft,127-logoH/2,logoW,logoH);
+ var tx=lockupLeft+logoW+30;c.strokeStyle='#ffffff';c.lineWidth=2.6;c.lineJoin='round';
+ c.strokeText(lex,tx,151);c.strokeText(learn,tx+w1,151);
+ c.fillStyle='#142b5f';c.fillText(lex,tx,151);
  c.fillStyle='#8a1f39';c.fillText(learn,tx+w1,151);
  c.textAlign='center';c.fillStyle='#f0d5a2';c.font='29px Tahoma,Arial';
  c.fillText(api.label||'بطاقة طالب · STUDENT',525,242,920);
@@ -78,10 +84,10 @@ async function create(p,cardApi){
  }
  var universityText=brand?.universityText(p.university);
  if(!logoReady&&universityText){
-  c.textAlign='center';c.direction='rtl';c.fillStyle='#172641';c.font='bold 45px Tahoma,Arial';
-  c.fillText(universityText.ar,525,panelTop+60,800);
-  c.direction='ltr';c.fillStyle='#536078';c.font='bold 31px Tahoma,Arial';
-  c.fillText(universityText.en,525,panelTop+108,800);
+  c.fillStyle='#ffffff';c.strokeStyle='#bda16a';c.lineWidth=2;
+  c.beginPath();c.roundRect(465,panelTop+12,120,120,16);c.fill();c.stroke();
+  c.textAlign='center';c.direction='ltr';c.fillStyle='#172641';c.font='bold 48px Tahoma,Arial';
+  c.fillText('KU',525,panelTop+89,105);
  }else if(!logoReady){
   c.fillStyle='#fff';c.strokeStyle='#c9b88e';
   c.beginPath();c.roundRect(465,panelTop+15,120,120,20);c.fill();c.stroke();
