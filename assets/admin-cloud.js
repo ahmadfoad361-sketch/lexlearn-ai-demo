@@ -17,6 +17,10 @@ async function adminReadableError(error){
   if(error&&error.context&&typeof error.context.json==="function"){
    var body=await error.context.json();
    var code=body&&body.error;
+   if(code==="country_course_unavailable")return "لا يوجد مسار تدريبي مستقل مفعّل لهذه الدولة حاليًا.";
+   if(code==="kuwait_scope_invalid")return "اختر جامعة الكويت، كلية الحقوق، السنة الأولى.";
+   if(code==="cohort_scope_mismatch"||code==="kuwait_group_or_trial_invalid")return "المجموعة أو التجربة لا تطابق المسار المختار.";
+   if(code==="course_country_mismatch")return "المقرر لا يطابق الدولة المختارة.";
    if(code==="invalid_username")return "اسم المستخدم يجب أن يكون بالإنجليزية، من 3 إلى 32 حرفًا أو رقمًا.";
    if(code==="password_too_short")return "كلمة المرور أقصر من الحد المطلوب.";
    if(code==="create_user_failed")return "رفضت خدمة الحسابات إنشاء الطالب: "+String(body.detail||"تحقق من عدم تكرار اسم المستخدم.");
@@ -30,8 +34,10 @@ async function adminReadableError(error){
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];});}
 function ico(n){var p={chart:'<path d="M12 50h40M17 43V29M28 43V19M39 43V34M50 43V13"/>',users:'<circle cx="23" cy="22" r="8"/><circle cx="44" cy="25" r="6"/><path d="M9 50c2-10 8-15 14-15s12 5 14 15M38 39c7 0 12 4 14 11"/>',group:'<circle cx="22" cy="23" r="7"/><circle cx="42" cy="23" r="7"/><path d="M8 49c2-10 7-15 14-15s12 5 14 15M28 49c2-10 7-15 14-15s12 5 14 15"/>',audit:'<path d="M17 10h30v44H17z"/><path d="M24 21h16M24 29h16M24 37h11"/>',plus:'<path d="M32 13v38M13 32h38"/>',key:'<path d="M10 35a12 12 0 1 0 18-10l22-11 5 5-4 7-7-1-2 7-7-1-6 4"/>'};return '<svg class="uiIcon" viewBox="0 0 64 64">'+(p[n]||p.chart)+'</svg>';}
 function label(k){return({recall:"الحفظ",understanding:"الفهم",application:"التطبيق على الوقائع",legal_precision:"الدقة القانونية",retention:"ثبات المعلومة",exam:"الأداء الامتحاني"})[k]||k;}
-function countryName(c){return ({qa:"قطر",eg:"مصر",sa:"السعودية",ae:"الإمارات"})[c]||"دولة أخرى";}
+function staffCourse(c){return c==="kw"?"kw-ku-law-104":c==="qa"?"qa-qu-lawc101-rights":null;}
+function countryName(c){return ({qa:"قطر",kw:"الكويت",eg:"مصر",sa:"السعودية",ae:"الإمارات"})[c]||"دولة أخرى";}
 function countryFlagSvg(c){
+ if(c==="kw")return "🇰🇼";
  return '<img class="countryFlagSvg" src="assets/flags/'+c+'.svg" width="26" height="19" alt="" aria-hidden="true">';
 }
 var academic=window.LEX_ACADEMIC;
@@ -134,6 +140,7 @@ function shell(body){
  var lo=document.getElementById("logout");if(lo)lo.onclick=async function(){await LEX_CLOUD.signOut();localStorage.removeItem(SKEY);location.replace("admin-login.html");};
  bind();
  if(window.LEX_ACADEMIC_PICKER){LEX_ACADEMIC_PICKER.remember(state.students.concat(state.cohorts,state.instructorAssignments||[]));LEX_ACADEMIC_PICKER.mountAll(APP);}
+ syncStaffRegistration();
 }
 function kpis(){
  var a=state.students.filter(function(s){return s.active!==false;}).map(view);
@@ -236,7 +243,7 @@ function studentTree(list){
    collegeNodes.push(node(collegeKey,school.faculty+" — "+school.university,schoolStudents.length,
      "faculty",yearNodes.join(""),schoolStudents.some(function(st){return st.id===selected;})));
   });
-  var flags={qa:"🇶🇦",eg:"🇪🇬",sa:"🇸🇦",ae:"🇦🇪"},safeCountry=/^(qa|eg|sa|ae)$/.test(country)?country:"other";
+  var flags={qa:"🇶🇦",eg:"🇪🇬",sa:"🇸🇦",ae:"🇦🇪"},safeCountry=/^(qa|kw|eg|sa|ae)$/.test(country)?country:"other";
   var countryKey="country|"+country;
   parts.push('<details class="studentTreeNode level-country country-'+safeCountry+'" data-tree="'+esc(countryKey)+'"'+
     (expanded(countryKey,countryStudents.some(function(st){return st.id===selected;}))?' open':'')+'>'+
@@ -254,7 +261,7 @@ function academicEditor(s){
  function field(name,label,value,max,type){return '<label>'+label+'<input name="'+name+'" type="'+(type||"text")+'" maxlength="'+max+'" value="'+esc(value||"")+'"></label>';}
  return '<section class="panel"><h3>استكمال بيانات الطالب الأكاديمية</h3><p class="managementHint">اكتب الجامعة والكلية والفرقة كما تظهر في تكليف الدكتور؛ عدم التطابق يمنع ظهور الطالب حفاظًا على خصوصيته. رقم القيد اختياري ولا يُعرض للدكتور.</p>'+
  '<form class="formGrid" id="studentAcademicForm" data-student="'+esc(s.id)+'">'+
- '<label>الدولة<select name="country_code">'+[["qa","قطر"],["eg","مصر"],["sa","السعودية"],["ae","الإمارات"],["other","أخرى"]].map(function(x){return '<option value="'+x[0]+'"'+(s.country===x[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")+'</select></label>'+
+ '<label>الدولة<select name="country_code">'+[["qa","قطر"],["kw","الكويت"],["eg","مصر"],["sa","السعودية"],["ae","الإمارات"],["other","أخرى"]].map(function(x){return '<option value="'+x[0]+'"'+(s.country===x[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")+'</select></label>'+
  field("university","الجامعة",universityLabel(s.university),160)+
  field("faculty","الكلية",academic.faculty(s.faculty,s.university),160)+
  field("year_label","الفرقة",displayYear(s.year),80)+
@@ -390,7 +397,7 @@ function modal(){
  if(state.modal==="cohort"){
   var record=state.cohorts.find(function(x){return x.id===state.cohortDraft;})||null;
   var defaults=record?cohortDefaults(record):{university:"",faculty:"كلية الحقوق",year:"السنة الأولى",country:"qa",course:"qa-qu-lawc101-rights",subject:"نظرية الحق"};
-  var countries=[["qa","قطر"],["eg","مصر"],["sa","السعودية"],["ae","الإمارات"]],years=[["السنة الأولى","الفرقة الأولى"],["السنة الثانية","الفرقة الثانية"],["السنة الثالثة","الفرقة الثالثة"],["السنة الرابعة","الفرقة الرابعة"]];
+  var countries=[["qa","قطر"],["kw","الكويت"],["eg","مصر"],["sa","السعودية"],["ae","الإمارات"]],years=[["السنة الأولى","الفرقة الأولى"],["السنة الثانية","الفرقة الثانية"],["السنة الثالثة","الفرقة الثالثة"],["السنة الرابعة","الفرقة الرابعة"]];
   return '<div class="modalBack"><div class="modal"><button class="close" data-close type="button" aria-label="إغلاق">×</button>'+
    '<h2>'+(record?'تعديل بيانات المجموعة':'مجموعة جديدة')+'</h2>'+
    '<p class="registrationHint">تُستخدم هذه البيانات تلقائيًا عند إضافة أي طالب أو تكليف أستاذ جامعي من المجموعة.</p>'+
@@ -400,10 +407,10 @@ function modal(){
    '<label>الكلية<input id="cohortFaculty" maxlength="160" required value="'+esc(defaults.faculty)+'"></label>'+
    '<label>الفرقة<select id="cohortYear">'+years.map(function(x){return '<option value="'+x[0]+'" '+(sameAcademicYear(defaults.year,x[0])?'selected':'')+'>'+x[1]+'</option>';}).join("")+'</select></label>'+
    '<label>المادة<input id="cohortSubject" maxlength="160" required value="'+esc(defaults.subject)+'"></label>'+
-   '<p class="registrationHint">المقرر التدريبي المعتمد حاليًا لطلاب التجربة: نظرية الحق. لا يغيّر اسم المادة هنا المقرر التدريبي تلقائيًا.</p>'+
+   '<p class="registrationHint">يُحدد المقرر التدريبي حسب الدولة. لا يؤدي تغيير اسم المادة إلى تغيير المنهج العلمي.</p>'+
    '<div class="modalActions"><button class="btn primary" type="submit">'+(record?'حفظ بيانات المجموعة':'إنشاء المجموعة')+'</button></div></form></div></div>';
  }
- if(state.modal==="add"){var selectedCohort=state.cohorts.find(function(x){return x.id===state.cohortContext;})||null,groupFields=selectedCohort?cohortDefaults(selectedCohort):null;return '<div class="modalBack"><div class="modal"><button class="close" data-close>×</button><span class="overline">حساب مركزي</span><h2>'+(selectedCohort?'إضافة طالب إلى مجموعة '+esc(selectedCohort.name):'تسجيل طالب بمساعدة المشرف')+'</h2><p class="registrationHint">يمكن تسجيل الطالب حتى لو لم يكن تابعًا لمجموعة أو أستاذ. سيُطلب منه تغيير كلمة المرور المؤقتة عند أول دخول. التجربة الحالية لمقرر نظرية الحق القطري؛ يؤكد المشرف قبول الطالب لشروط التسجيل الكاملة مرة واحدة.</p><form id="addForm" class="formGrid"><label>الدولة<select id="country"><option value="qa">قطر</option><option value="eg">مصر</option><option value="sa">السعودية</option><option value="ae">الإمارات</option></select></label><label>الجامعة<input id="uni" maxlength="160" value="'+esc(groupFields?.university||"")+'" required></label><label>الكلية<input id="faculty" maxlength="160" value="'+esc(groupFields?.faculty||"كلية الحقوق")+'" required></label><label>الاسم<input id="n" required></label><label>اسم المستخدم (بالإنجليزية فقط)<input id="usr" pattern="[A-Za-z0-9._-]{3,32}" value="'+nextStudentUsername()+'" title="استخدم حروفًا إنجليزية وأرقامًا فقط؛ مثال: student02" placeholder="student02" required></label><label>الشعبة / القسم (اختياري)<input id="academicSection" maxlength="100"></label><label>رقم القيد الجامعي (اختياري)<input id="studentNumber" maxlength="80"></label><label>بريد المجموعة المؤسسي (اختياري)<input id="groupEmail" type="email" maxlength="254"></label><label>الفرقة<select id="yr"><option value="السنة الأولى">الفرقة الأولى</option><option value="السنة الثانية">الفرقة الثانية</option><option value="السنة الثالثة">الفرقة الثالثة</option><option value="السنة الرابعة">الفرقة الرابعة</option></select></label><label>المجموعة (اختيارية)<select id="coh"><option value="">بدون مجموعة</option>'+state.cohorts.map(function(c){return '<option value="'+c.id+'" '+(selectedCohort&&selectedCohort.id===c.id?'selected':'')+'>'+esc(c.name)+'</option>';}).join("")+'</select></label><label class="registrationHint"><input type="checkbox" id="registrationTerms" required>أؤكد موافقة الطالب عند التسجيل على سياسة الخصوصية وشروط الاستخدام، بما يشمل حفظ بيانات التعلم وإرسال إجاباته إلى OpenAI للتصحيح والتدريب المتكيف دون اسمه أو بيانات اتصاله. <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> · <a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a></label><div class="modalActions"><button class="btn primary" type="submit">إنشاء الحساب</button></div></form></div></div>';}
+ if(state.modal==="add"){var selectedCohort=state.cohorts.find(function(x){return x.id===state.cohortContext;})||null,groupFields=selectedCohort?cohortDefaults(selectedCohort):null;return '<div class="modalBack"><div class="modal"><button class="close" data-close>×</button><span class="overline">حساب مركزي</span><h2>'+(selectedCohort?'إضافة طالب إلى مجموعة '+esc(selectedCohort.name):'تسجيل طالب بمساعدة المشرف')+'</h2><p class="registrationHint">يمكن تسجيل الطالب حتى لو لم يكن تابعًا لمجموعة أو أستاذ. سيُطلب منه تغيير كلمة المرور المؤقتة عند أول دخول. يُحدد المقرر وفق الدولة؛ يؤكد المشرف موافقة الطالب الفعلية على شروط التسجيل مرة واحدة.</p><form id="addForm" class="formGrid"><label>الدولة<select id="country"><option value="qa">قطر</option><option value="kw">🇰🇼 الكويت</option><option value="eg">مصر</option><option value="sa">السعودية</option><option value="ae">الإمارات</option></select></label><p id="staffCourseHint" class="registrationHint" aria-live="polite"></p><label>الجامعة<input id="uni" maxlength="160" value="'+esc(groupFields?.university||"")+'" required></label><label>الكلية<input id="faculty" maxlength="160" value="'+esc(groupFields?.faculty||"كلية الحقوق")+'" required></label><label>الاسم<input id="n" required></label><label>اسم المستخدم (بالإنجليزية فقط)<input id="usr" pattern="[A-Za-z0-9._-]{3,32}" value="'+nextStudentUsername()+'" title="استخدم حروفًا إنجليزية وأرقامًا فقط؛ مثال: student02" placeholder="student02" required></label><label>الشعبة / القسم (اختياري)<input id="academicSection" maxlength="100"></label><label>رقم القيد الجامعي (اختياري)<input id="studentNumber" maxlength="80"></label><label>بريد المجموعة المؤسسي (اختياري)<input id="groupEmail" type="email" maxlength="254"></label><label>الفرقة<select id="yr"><option value="السنة الأولى">الفرقة الأولى</option><option value="السنة الثانية">الفرقة الثانية</option><option value="السنة الثالثة">الفرقة الثالثة</option><option value="السنة الرابعة">الفرقة الرابعة</option></select></label><label>المجموعة (اختيارية)<select id="coh"><option value="">بدون مجموعة</option>'+state.cohorts.map(function(c){return '<option value="'+c.id+'" '+(selectedCohort&&selectedCohort.id===c.id?'selected':'')+'>'+esc(c.name)+'</option>';}).join("")+'</select></label><label class="registrationHint" id="evaluationMode" hidden><input type="checkbox" id="evaluationOnly">حساب تقييم خاص (30 يومًا، بدون مجموعة أو أستاذ، خارج البحث العلمي)</label><label class="registrationHint"><input type="checkbox" id="registrationTerms" required>أؤكد موافقة الطالب عند التسجيل على سياسة الخصوصية وشروط الاستخدام، بما يشمل حفظ بيانات التعلم وإرسال إجاباته إلى OpenAI للتصحيح والتدريب المتكيف دون اسمه أو بيانات اتصاله. <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> · <a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a></label><div class="modalActions"><button class="btn primary" type="submit">إنشاء الحساب</button></div></form></div></div>';}
  if(state.modal==="creds")return '<div class="modalBack"><div class="modal"><button class="close" data-close>×</button><span class="overline">بيانات مؤقتة</span><h2>سلمها للطالب مرة واحدة</h2><div class="credentials"><span>اسم المستخدم</span><b>'+esc(state.creds.username)+'</b><span>كلمة المرور المؤقتة</span><b>'+esc(state.creds.password)+'</b></div><div class="modalActions"><button class="btn primary" id="copyCreds">نسخ البيانات</button>'+(state.creds.nextCohort?'<button class="btn secondary" id="addNextGroupStudent">+ تسجيل طالب جديد</button><button class="btn secondary" id="backToCohort">العودة للمجموعة</button>':'<button class="btn secondary" id="finishCreds">إغلاق</button>')+'</div><div class="warn">سيُطلب من الطالب تغيير كلمة المرور. لا نخزن كلمة المرور في لوحة الإدارة.</div></div></div>';
  return "";
 }
@@ -435,6 +442,28 @@ async function load(){
   if(!state.selected&&state.students[0])state.selected=state.students[0].id;
  }catch(e){state.error=e&&e.message||String(e);}
  state.busy=false;render();
+}
+function syncStaffRegistration(){
+ var country=document.getElementById("country"),f=document.getElementById("addForm");
+ if(country&&f){
+  var uni=document.getElementById("uni"),faculty=document.getElementById("faculty"),year=document.getElementById("yr"),group=document.getElementById("coh"),evaluation=document.getElementById("evaluationOnly"),mode=document.getElementById("evaluationMode"),hint=document.getElementById("staffCourseHint"),button=f.querySelector('button[type="submit"]');
+  function sync(){
+   var kw=country.value==="kw",course=staffCourse(country.value);
+   if(kw){uni.value="جامعة الكويت";faculty.value="كلية الحقوق";year.value="السنة الأولى";}
+   uni.readOnly=kw;faculty.readOnly=kw;year.disabled=kw;
+   mode.hidden=!kw;mode.style.display=kw?"":"none";if(!kw)evaluation.checked=false;
+   Array.from(group.options).forEach(function(o){if(!o.value)return;var g=state.cohorts.find(function(x){return x.id===o.value;});o.disabled=!g||g.country_code!==country.value||g.course_id!==course||g.active===false;});
+   if(evaluation.checked||group.selectedOptions[0]?.disabled)group.value="";
+   group.disabled=evaluation.checked;
+   hint.textContent=kw?"🇰🇼 الكويت — أصول القانون (104)، جامعة الكويت، كلية الحقوق، السنة الأولى":course?"🇶🇦 قطر — نظرية الحق":"لا يوجد مسار تدريبي مستقل مفعّل لهذه الدولة حاليًا.";
+   button.disabled=!course;
+  }
+  country.addEventListener("change",sync);evaluation.addEventListener("change",sync);sync();
+ }
+ var cc=document.getElementById("cohortCountry");if(cc){
+  function apply(){if(cc.value==="kw"){document.getElementById("cohortUniversity").value="جامعة الكويت";document.getElementById("cohortFaculty").value="كلية الحقوق";document.getElementById("cohortYear").value="السنة الأولى";document.getElementById("cohortSubject").value="أصول القانون";}else if(cc.value==="qa"){document.getElementById("cohortSubject").value="نظرية الحق";}}
+  cc.addEventListener("change",apply);if(cc.value==="kw")apply();
+ }
 }
 function renderLoading(){APP.innerHTML='<main class="wrap"><section class="panel"><h2>تحميل البيانات المركزية…</h2><p>يتم التحقق من الحسابات والتقدم والسجل.</p></section></main>';}
 function render(){if(state.error){APP.innerHTML='<main class="wrap"><section class="panel"><h2>تعذر تحميل لوحة الإدارة</h2><p>'+esc(state.error)+'</p><button class="btn primary" id="retry">إعادة المحاولة</button></section></main>';var r=document.getElementById("retry");if(r)r.onclick=load;return;}shell(state.tab==="dashboard"?dashboard():state.tab==="students"?studentsTab():state.tab==="cohorts"?cohortsTab():state.tab==="grading"?gradingTab():state.tab==="content"?contentTab():auditTab());}
@@ -517,9 +546,9 @@ function bind(){
     academic_year:document.getElementById("cohortYear").value,
     faculty:document.getElementById("cohortFaculty").value.trim(),
     country_code:document.getElementById("cohortCountry").value,
-    course_id:"qa-qu-lawc101-rights",subject_name:document.getElementById("cohortSubject").value.trim()};
+    course_id:staffCourse(document.getElementById("cohortCountry").value),subject_name:document.getElementById("cohortSubject").value.trim()};
    try{
-    if(state.cohortDraft&&state.cohortDraft!=="new")await LEX_CLOUD.updateCohortDefaults({id:state.cohortDraft,...data});
+    var previous=state.cohorts.find(function(x){return x.id===state.cohortDraft;});if(previous&&previous.country_code!==data.country_code)throw Error("لا يمكن نقل مجموعة قائمة إلى دولة أخرى.");if(previous)data.course_id=previous.course_id;if(!data.course_id)throw Error("لا يوجد مسار مستقل مفعّل لهذه الدولة.");if(data.country_code==="kw"&&(data.course_id!=="kw-ku-law-104"||data.institution!=="جامعة الكويت"||data.faculty!=="كلية الحقوق"||data.academic_year!=="السنة الأولى"))throw Error("المسار الكويتي متاح حاليًا لجامعة الكويت، كلية الحقوق، السنة الأولى.");if(state.cohortDraft&&state.cohortDraft!=="new")await LEX_CLOUD.updateCohortDefaults({id:state.cohortDraft,...data});
     else await LEX_CLOUD.createCohort(data);
     state.modal=null;state.cohortDraft=null;state.tab="cohorts";await load();
    }catch(error){button.disabled=false;alert("تعذر حفظ المجموعة: "+String(error?.message||error));}
@@ -538,7 +567,7 @@ function bind(){
  document.querySelectorAll("[data-cohort-student]").forEach(function(button){button.onclick=function(){
   state.selected=button.dataset.cohortStudent;state.tab="dashboard";state.modal=null;render();
  };});
- var f=document.getElementById("addForm");if(f){if(state.cohortContext){var ccGroup=state.cohorts.find(function(x){return x.id===state.cohortContext;});if(ccGroup){var defaults=cohortDefaults(ccGroup);document.getElementById("yr").value=["السنة الأولى","السنة الثانية","السنة الثالثة","السنة الرابعة"].find(function(y){return sameAcademicYear(y,defaults.year);})||"السنة الأولى";document.getElementById("country").value=defaults.country;}}f.onsubmit=async function(e){e.preventDefault();var nameEl=document.getElementById("n"),userEl=document.getElementById("usr"),uniEl=document.getElementById("uni"),yearEl=document.getElementById("yr"),countryEl=document.getElementById("country"),cohortEl=document.getElementById("coh");try{var countryCode=countryEl.value;var x=await LEX_CLOUD.createStudent({name:nameEl.value.trim(),username:userEl.value.trim(),university:uniEl.value.trim(),faculty:document.getElementById("faculty").value.trim(),academic_section:document.getElementById("academicSection").value.trim(),student_registration_number:document.getElementById("studentNumber").value.trim(),institutional_group_email:document.getElementById("groupEmail").value.trim(),year:yearEl.value,accepted_registration_terms:document.getElementById("registrationTerms").checked,accepted_terms_version:"2026-10-23-v6",country_code:countryCode,cohort_id:cohortEl.value||null,course_id:"qa-qu-lawc101-rights"});if(!x||x.ok!==true||!x.temporary_password)throw Error(x?.error||"student_create_unconfirmed");state.creds={username:x.username,password:x.temporary_password,nextCohort:cohortEl.value||null};state.cohortContext=cohortEl.value||null;await load();state.modal="creds";render();}catch(er){var message=await adminReadableError(er);alert("تعذر إنشاء الحساب: "+message);}};}
+ var f=document.getElementById("addForm");if(f){if(state.cohortContext){var ccGroup=state.cohorts.find(function(x){return x.id===state.cohortContext;});if(ccGroup){var defaults=cohortDefaults(ccGroup);document.getElementById("yr").value=["السنة الأولى","السنة الثانية","السنة الثالثة","السنة الرابعة"].find(function(y){return sameAcademicYear(y,defaults.year);})||"السنة الأولى";document.getElementById("country").value=defaults.country;}}f.onsubmit=async function(e){e.preventDefault();var nameEl=document.getElementById("n"),userEl=document.getElementById("usr"),uniEl=document.getElementById("uni"),yearEl=document.getElementById("yr"),countryEl=document.getElementById("country"),cohortEl=document.getElementById("coh");try{var countryCode=countryEl.value;if(!staffCourse(countryCode))throw Error("لا يوجد مسار مستقل مفعّل لهذه الدولة بعد.");var x=await LEX_CLOUD.createStudent({name:nameEl.value.trim(),username:userEl.value.trim(),university:uniEl.value.trim(),faculty:document.getElementById("faculty").value.trim(),academic_section:document.getElementById("academicSection").value.trim(),student_registration_number:document.getElementById("studentNumber").value.trim(),institutional_group_email:document.getElementById("groupEmail").value.trim(),year:yearEl.value,accepted_registration_terms:document.getElementById("registrationTerms").checked,accepted_terms_version:"2026-10-23-v6",country_code:countryCode,cohort_id:cohortEl.value||null,course_id:staffCourse(countryCode),evaluation_only:document.getElementById("evaluationOnly").checked});if(!x||x.ok!==true||!x.temporary_password)throw Error(x?.error||"student_create_unconfirmed");state.creds={username:x.username,password:x.temporary_password,nextCohort:cohortEl.value||null};state.cohortContext=cohortEl.value||null;await load();state.modal="creds";render();}catch(er){var message=await adminReadableError(er);alert("تعذر إنشاء الحساب: "+message);}};}
  var next=document.getElementById("addNextGroupStudent");if(next)next.onclick=function(){
   if(!state.creds?.nextCohort)return;
   if(!confirm("تأكد من نسخ بيانات الدخول المؤقتة للطالب الحالي قبل الانتقال؛ لن تُعرض مرة أخرى."))return;
