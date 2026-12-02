@@ -59,16 +59,21 @@ function showPasswordGate(){
   if(password.length<10||new TextEncoder().encode(password).length>72){error("كلمة المرور يجب أن تكون 10 رموز على الأقل وألا تتجاوز 72 بايت.","Use at least 10 characters and no more than 72 bytes.");return;}
   if(password!==confirm.value){error("كلمتا المرور غير متطابقتين.","Passwords do not match.");return;}
   busy=true;submit.disabled=true;first.disabled=confirm.disabled=true;
+  let saved=false;
+  const accountId=profile.id,username=profile.username;
   try{
    const result=await cloud.setOwnPassword(password);
-   if(result?.ok!==true||result?.profile?.id!==profile.id||result.profile.must_change_password!==false)throw Error("password_change_unconfirmed");
-   const fresh=await cloud.requireStudent();
-   if(fresh.id!==profile.id||fresh.must_change_password!==false)throw Error("password_change_unconfirmed");
+   saved=result?.ok===true&&result?.profile?.id===accountId&&result.profile.must_change_password===false;
+   if(!saved)throw Error("password_change_unconfirmed");
+   // A password change may revoke the old session. Authenticate once with the new credential.
+   const fresh=await cloud.signInStudent(username,password);
+   if(fresh?.profile?.id!==accountId||fresh.profile.must_change_password!==false)throw Error("new_session_unconfirmed");
    first.value=confirm.value="";busy=false;await boot();
   }catch(e){
    first.value=confirm.value="";
-   if(cloud.sessionFailure?.(e)){notice("sign_in");return;}
-   error("تعذر تأكيد تغيير كلمة المرور. حاول مجددًا أو سجّل الدخول للتحقق من كلمة المرور الجديدة.","Could not confirm the password change. Retry or sign in to verify your new password.");
+   // Never repeat a password mutation merely because session renewal failed.
+   const go=btn(t("تسجيل الدخول بكلمة المرور الجديدة","Sign in with the new password"),async()=>{try{await cloud.clearStudentSession();}catch(_){}root.location.replace(en?"student-login-en.html":"student-login.html");});
+   replace(el("h1",saved?t("تم تغيير كلمة المرور","Password changed"):t("تحقق من كلمة المرور الجديدة","Verify your new password")),el("p",saved?t("تم حفظ كلمة المرور الجديدة. سجّل الدخول بها لاستكمال التدريب.","Your new password was saved. Sign in with it to continue training."):t("تعذر تأكيد استجابة الحفظ. سجّل الدخول بكلمة المرور الجديدة للتحقق منها قبل إعادة المحاولة.","The save response could not be confirmed. Sign in with the new password to verify it before retrying."),"status"),go);
   }finally{busy=false;submit.disabled=false;first.disabled=confirm.disabled=false;}
  };
  replace(el("h1",t("اختر كلمة مرور جديدة","Choose a new password")),el("p",t("لأمان حسابك، غيّر كلمة المرور المؤقتة قبل بدء التدريب.","For your account security, change your temporary password before training.")),form);
