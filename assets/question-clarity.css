@@ -284,11 +284,17 @@ html[data-learner-theme="dark"] #programApp .stage .progress>i{
  background:linear-gradient(90deg,#b44161,#d8718a);
  box-shadow:0 0 8px #b4416129;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #officialDiagnostic .diagProgressHeader{
+ font-size:1rem;line-height:1.65;}
+
 html[data-learner-theme="dark"] #officialDiagnostic .diagProgressHeader{
- font-size:1rem;line-height:1.65;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #officialDiagnostic .diagProgressHeader>span{
+ font-weight:800;letter-spacing:.005em;}
+
 html[data-learner-theme="dark"] #officialDiagnostic .diagProgressHeader>span{
- font-weight:800;letter-spacing:.005em;
 }
 
 /* Fewer competing outlines, but still explicit selectable/touch targets. */
@@ -325,6 +331,15 @@ html[data-learner-theme="dark"] #officialDiagnostic .choice input,
 html[data-learner-theme="dark"] #studentPractice .choice input{
  accent-color:#e794ab;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #officialDiagnostic:has(fieldset)>h2,
+html[data-learner-theme] #studentPractice:has(fieldset)>h2,
+html[data-learner-theme] #showcaseApp .stageCard:has(.choices)>h2,
+html[data-learner-theme] #showcaseApp .stageCard:has(textarea)>h2{
+ font-size:clamp(1.18rem,2vw,1.46rem);
+ font-weight:780;
+ line-height:1.9;}
+
 
 /* Make the real question, not a bright capsule label, the reading anchor. */
 html[data-learner-theme="dark"] #officialDiagnostic:has(fieldset)>h2,
@@ -334,10 +349,16 @@ html[data-learner-theme="dark"] #showcaseApp .stageCard:has(textarea)>h2{
  background:#2b405c;
  border-color:#4b607b;
  border-inline-start:5px solid #d8718a;
- font-size:clamp(1.18rem,2vw,1.46rem);
- font-weight:780;
- line-height:1.9;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #officialDiagnostic:has(fieldset)>h2::before,
+html[data-learner-theme] #studentPractice:has(fieldset)>h2::before,
+html[data-learner-theme] #showcaseApp .stageCard:has(.choices)>h2::before,
+html[data-learner-theme] #showcaseApp .stageCard:has(textarea)>h2::before{
+ font-size:.79rem;
+ letter-spacing:0;
+ font-weight:750;}
+
 html[data-learner-theme="dark"] #officialDiagnostic:has(fieldset)>h2::before,
 html[data-learner-theme="dark"] #studentPractice:has(fieldset)>h2::before,
 html[data-learner-theme="dark"] #showcaseApp .stageCard:has(.choices)>h2::before,
@@ -347,10 +368,17 @@ html[data-learner-theme="dark"] #showcaseApp .stageCard:has(textarea)>h2::before
  padding:0;
  margin:0 0 .35rem;
  border-radius:0;
- font-size:.79rem;
- letter-spacing:0;
- font-weight:750;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] :is(
+ #officialDiagnostic #serverNext,
+ #studentPractice button.primary,
+ #studentTrainingApp button.primary,
+ #officialLevelMount #officialSaveAnswer,
+ #showcaseApp .stageCard .btn.primary
+){
+ font-weight:800;}
+
 
 /* One clearly discoverable primary action on the question page. */
 html[data-learner-theme="dark"] :is(
@@ -365,7 +393,6 @@ html[data-learner-theme="dark"] :is(
  border:1px solid #e794ab;
  border-radius:12px;
  box-shadow:0 7px 22px #6b163a52,inset 0 1px 0 #ffffff24;
- font-weight:800;
 }
 html[data-learner-theme="dark"] :is(
  #officialDiagnostic #serverNext,
@@ -395,7 +422,10 @@ html[data-learner-theme="dark"] #programApp .option.bad{
  background:#3d273b;color:#ffb9ca;border-color:#a16c79;
 }
 @media(max-width:600px){
- html[data-learner-theme="dark"] #officialDiagnostic .diagProgressHeader{font-size:.95rem}
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #officialDiagnostic .diagProgressHeader{font-size:.95rem;}
+
+ html[data-learner-theme="dark"] #officialDiagnostic .diagProgressHeader{}
  html[data-learner-theme="dark"] :is(#officialDiagnostic .choice,#studentPractice .choice,#showcaseApp .stageCard .choice,#programApp .taskCard .option){min-height:52px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -428,12 +458,21 @@ html[data-learner-theme="dark"] #studentTrainingApp .legalStudy{
  margin:1.15rem 0;
  min-width:0;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #studentTrainingApp .legalStudyEyebrow{
+ font-size:.87rem;
+ font-weight:800;}
+
 html[data-learner-theme="dark"] #studentTrainingApp .legalStudyEyebrow{
  margin:0 0 .55rem;
  color:#e794ab;
- font-size:.87rem;
- font-weight:800;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #studentTrainingApp .legalStudy>h2{
+ font-size:clamp(1.25rem,2.15vw,1.5rem);
+ font-weight:780;
+ line-height:1.7;}
+
 html[data-learner-theme="dark"] #studentTrainingApp .legalStudy>h2{
  margin:.2rem 0 .9rem;
  padding:clamp(.95rem,2.5vw,1.3rem);
@@ -442,14 +481,14 @@ html[data-learner-theme="dark"] #studentTrainingApp .legalStudy>h2{
  border-inline-start:5px solid var(--question-dark-rule);
  border-radius:16px;
  color:#f9f4ef;
- font-size:clamp(1.25rem,2.15vw,1.5rem);
- font-weight:780;
- line-height:1.7;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #studentTrainingApp .legalStudy>p:not(.legalStudyEyebrow){
+ font-size:1rem;
+ line-height:1.9;}
+
 html[data-learner-theme="dark"] #studentTrainingApp .legalStudy>p:not(.legalStudyEyebrow){
  color:var(--question-dark-quiet);
- font-size:1rem;
- line-height:1.9;
  margin:.65rem 0 1.15rem;
 }
 html[data-learner-theme="dark"] :is(#studentTrainingApp,#showcaseApp) .legalStudyArticle{
@@ -462,11 +501,14 @@ html[data-learner-theme="dark"] :is(#studentTrainingApp,#showcaseApp) .legalStud
  margin:1rem 0;
  overflow-wrap:anywhere;
 }
-html[data-learner-theme="dark"] :is(#studentTrainingApp,#showcaseApp) .legalStudyArticle blockquote{
- color:#f9f4ef;
+/* Typography shared by both learner themes. */
+html[data-learner-theme] :is(#studentTrainingApp,#showcaseApp) .legalStudyArticle blockquote{
  line-height:2.05;
  font-size:clamp(1.02rem,1.5vw,1.15rem);
- font-weight:450;
+ font-weight:450;}
+
+html[data-learner-theme="dark"] :is(#studentTrainingApp,#showcaseApp) .legalStudyArticle blockquote{
+ color:#f9f4ef;
  text-align:start;
  margin:0;
 }
@@ -478,16 +520,22 @@ html[data-learner-theme="dark"] :is(#studentTrainingApp,#showcaseApp) .legalStud
  gap:.5rem 1rem;
  align-items:center;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] :is(#studentTrainingApp,#showcaseApp) .legalStudyArticle figcaption strong{
+ font-size:.94rem;
+ line-height:1.85;}
+
 html[data-learner-theme="dark"] :is(#studentTrainingApp,#showcaseApp) .legalStudyArticle figcaption strong{
  color:#e794ab;
- font-size:.94rem;
- line-height:1.85;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] :is(#studentTrainingApp,#showcaseApp) .legalStudyArticle figcaption a{
+ font-size:.86rem;}
+
 html[data-learner-theme="dark"] :is(#studentTrainingApp,#showcaseApp) .legalStudyArticle figcaption a{
  color:#f1becd;
  text-decoration:underline;
  text-underline-offset:.23em;
- font-size:.86rem;
 }
 html[data-learner-theme="dark"] :is(#studentTrainingApp,#showcaseApp) .legalStudyArticle figcaption a:hover{
  color:#ffe5ef;
@@ -513,12 +561,21 @@ html[data-learner-theme="dark"] #studentTrainingApp .stage{
  padding:clamp(1rem,3vw,1.6rem);
  margin-block:1.2rem;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #studentTrainingApp .stage>h1{
+ font-size:clamp(1.3rem,2.1vw,1.7rem);
+ line-height:1.65;}
+
 html[data-learner-theme="dark"] #studentTrainingApp .stage>h1{
  color:#f9f4ef;
- font-size:clamp(1.3rem,2.1vw,1.7rem);
- line-height:1.65;
  margin:.5rem 0 1rem;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #studentTrainingApp .stage>h2{
+ font-size:clamp(1.14rem,1.7vw,1.35rem);
+ line-height:1.85;
+ font-weight:770;}
+
 html[data-learner-theme="dark"] #studentTrainingApp .stage>h2{
  background:var(--question-dark-panel);
  border:1px solid var(--question-dark-card-border);
@@ -526,9 +583,6 @@ html[data-learner-theme="dark"] #studentTrainingApp .stage>h2{
  border-radius:16px;
  padding:clamp(.9rem,2.5vw,1.2rem);
  margin:1.2rem 0 1rem;
- font-size:clamp(1.14rem,1.7vw,1.35rem);
- line-height:1.85;
- font-weight:770;
  color:#f9f4ef;
 }
 html[data-learner-theme="dark"] #studentTrainingApp .stage :is(.prompt,.clearQuestionPrompt){
@@ -540,19 +594,25 @@ html[data-learner-theme="dark"] #studentTrainingApp .stage :is(.prompt,.clearQue
  padding:clamp(1rem,3vw,1.4rem);
  color:#f9f4ef;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #studentTrainingApp .questionLeadLabel{
+ font-size:.8rem;}
+
 html[data-learner-theme="dark"] #studentTrainingApp .questionLeadLabel{
  background:transparent;
  padding:0;
  border-radius:0;
- font-size:.8rem;
  color:#e794ab;
  margin:0 0 .7rem;
 }
-html[data-learner-theme="dark"] #studentTrainingApp .stage .questionBrief{
- color:#f9f4ef;
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #studentTrainingApp .stage .questionBrief{
  font-size:clamp(1.14rem,1.65vw,1.34rem);
  font-weight:750;
- line-height:1.95;
+ line-height:1.95;}
+
+html[data-learner-theme="dark"] #studentTrainingApp .stage .questionBrief{
+ color:#f9f4ef;
  border-bottom-color:var(--question-dark-card-border);
 }
 html[data-learner-theme="dark"] #studentTrainingApp .stage .questionGuidance{
@@ -612,6 +672,20 @@ html[data-learner-theme="dark"] #studentTrainingApp .skillMeter{
 html[data-learner-theme="dark"] #studentTrainingApp .skillMeter>i{
  background:linear-gradient(90deg,#b44161,#d8718a);
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] :is(
+ #studentTrainingApp #beginLegalQuestions,
+ #studentTrainingApp #adaptiveSubmit,
+ #studentTrainingApp #nextSession,
+ #studentTrainingApp .learnerWelcome>a,
+ #officialLevelMount #officialSaveAnswer,
+ #programApp .stage .primary,
+ #showcaseApp .demoStage .btn.primary,
+ #showcaseApp .stageCard .btn.primary,
+ #officialDiagnostic #serverNext
+){
+ font-weight:800;}
+
 
 /* The active question CTA is shared across the diagnostic, the legal reading,
    essay tasks, level one, and demonstration. No forced styling of back,
@@ -632,7 +706,6 @@ html[data-learner-theme="dark"] :is(
  color:#fff;
  border-radius:12px;
  box-shadow:var(--question-dark-cta-shadow);
- font-weight:800;
  min-height:48px;
  text-decoration:none;
 }
@@ -725,8 +798,11 @@ html[data-learner-theme="dark"] #studentTrainingApp :is(
  html[data-learner-theme="dark"] :is(#studentTrainingApp,#showcaseApp) .legalStudyArticle{
   padding:1rem;
  }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #studentTrainingApp .legalStudy>h2{
+  font-size:1.2rem;}
+
  html[data-learner-theme="dark"] #studentTrainingApp .legalStudy>h2{
-  font-size:1.2rem;
   padding:.9rem;
  }
  html[data-learner-theme="dark"] #studentTrainingApp .legalStudyArticle figcaption{

@@ -1,0 +1,39 @@
+name: Theme typography parity (isolated)
+on:
+  push:
+    branches: ['preview/theme-typography-parity-20261202']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/preview/theme-typography-parity-20261202'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and enforce public boundary
+        run: |
+          node scripts/build-public.js
+          node scripts/security-public-boundary.cjs
+          node scripts/verify-public-links.cjs
+      - name: Install temporary Playwright browser dependency
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          elif command -v chromium >/dev/null 2>&1; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(command -v chromium)" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Compare computed typography in actual demo, zero external requests
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist-site >/tmp/lexlearn-typography-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for attempt in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8765/showcase.html && break || sleep 1; done
+          node scripts/verify-theme-typography-browser.cjs
