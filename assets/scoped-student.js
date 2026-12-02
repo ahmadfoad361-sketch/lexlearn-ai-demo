@@ -45,6 +45,34 @@ function notice(code){const messages={
  };const m=messages[code]||messages.course_not_released;
  replace(el("h1",t("مسارك القانوني","Your legal pathway")),el("p",t(m[0],m[1]),"status"),link(en?"student-login-en.html":"student-login.html",t("تسجيل الدخول","Sign in")));
 }
+function showPasswordGate(){
+ const form=el("form",undefined,"passwordGate"),first=el("input"),confirm=el("input"),message=el("p",undefined,"status"),submit=el("button",t("حفظ كلمة المرور والمتابعة","Save password and continue"));
+ first.type=confirm.type="password";first.autocomplete=confirm.autocomplete="new-password";first.required=confirm.required=true;first.minLength=confirm.minLength=10;first.maxLength=confirm.maxLength=72;
+ first.id="scopedNewPassword";confirm.id="scopedConfirmPassword";submit.type="submit";message.hidden=true;message.setAttribute("role","alert");
+ const label1=el("label",t("كلمة المرور الجديدة","New password")),label2=el("label",t("تأكيد كلمة المرور الجديدة","Confirm new password"));
+ label1.htmlFor=first.id;label2.htmlFor=confirm.id;
+ function error(ar,eng){message.textContent=t(ar,eng);message.hidden=false;}
+ form.append(label1,first,label2,confirm,el("p",t("اختر كلمة مرور من 10 رموز على الأقل ولا تتجاوز 72 بايت.","Choose a password of at least 10 characters and no more than 72 bytes."),"meta"),message,submit);
+ form.onsubmit=async(event)=>{
+  event.preventDefault();if(busy)return;message.hidden=true;
+  const password=first.value;
+  if(password.length<10||new TextEncoder().encode(password).length>72){error("كلمة المرور يجب أن تكون 10 رموز على الأقل وألا تتجاوز 72 بايت.","Use at least 10 characters and no more than 72 bytes.");return;}
+  if(password!==confirm.value){error("كلمتا المرور غير متطابقتين.","Passwords do not match.");return;}
+  busy=true;submit.disabled=true;first.disabled=confirm.disabled=true;
+  try{
+   const result=await cloud.setOwnPassword(password);
+   if(result?.ok!==true||result?.profile?.id!==profile.id||result.profile.must_change_password!==false)throw Error("password_change_unconfirmed");
+   const fresh=await cloud.requireStudent();
+   if(fresh.id!==profile.id||fresh.must_change_password!==false)throw Error("password_change_unconfirmed");
+   first.value=confirm.value="";busy=false;await boot();
+  }catch(e){
+   first.value=confirm.value="";
+   if(cloud.sessionFailure?.(e)){notice("sign_in");return;}
+   error("تعذر تأكيد تغيير كلمة المرور. حاول مجددًا أو سجّل الدخول للتحقق من كلمة المرور الجديدة.","Could not confirm the password change. Retry or sign in to verify your new password.");
+  }finally{busy=false;submit.disabled=false;first.disabled=confirm.disabled=false;}
+ };
+ replace(el("h1",t("اختر كلمة مرور جديدة","Choose a new password")),el("p",t("لأمان حسابك، غيّر كلمة المرور المؤقتة قبل بدء التدريب.","For your account security, change your temporary password before training.")),form);
+}
 async function invoke(name,body){const r=await db.functions.invoke(name,{body});if(r.error)throw Error("temporarily_unavailable");if(!r.data||typeof r.data!=="object")throw Error("temporarily_unavailable");return r.data;}
 const AI_NOTICE="lexlearn-ai-grading-v1",AI_TYPE="external_ai_grading";
 function consentAction(label,accepted,after){const button=btn(label,async()=>{if(busy)return;busy=true;button.disabled=true;try{const saved=await cloud.recordConsent(AI_NOTICE,AI_TYPE,accepted);if(!saved||saved.accepted!==accepted||saved.notice_version!==AI_NOTICE)throw Error("consent_not_saved");busy=false;await after();}catch{busy=false;button.disabled=false;app.appendChild(el("p",t("تعذر حفظ قرارك. أعد المحاولة.","Your decision could not be saved. Please retry."),"status"));}});return button;}
@@ -67,6 +95,6 @@ function render(o){const phase={baseline:t("التشخيص الأولي","Baseli
  app.appendChild(box);}
  app.appendChild(btn(t("تحديث حالة التصحيح","Refresh grading status"),async()=>{if(busy)return;busy=true;try{await open();}catch{notice("temporarily_unavailable");}finally{busy=false;}}));
 }
-async function boot(){try{if(!cloud?.isConfigured?.()){notice("sign_in");return;}db=cloud.db();profile=await cloud.requireStudent();logout.hidden=false;logout.onclick=async()=>{await cloud.clearStudentSession();root.location.replace(en?"student-login-en.html":"student-login.html");};let d=routeDecision(profile,root.LEX_CONFIG,null);if(d==="legacy_qa"){root.location.replace(en?"student-en.html":"student.html");return;}if(d!=="resolve"){notice(d);return;}const route=await invoke("lexlearn-course-route-preview-v1",{});d=routeDecision(profile,root.LEX_CONFIG,route);if(d!=="open"){notice(d);return;}course=route.course;await startWithConsent();}catch(e){notice(e?.message==="scope_mismatch"?"scope_mismatch":cloud?.sessionFailure?.(e)?"sign_in":"temporarily_unavailable");}}
+async function boot(){try{if(!cloud?.isConfigured?.()){notice("sign_in");return;}db=cloud.db();profile=await cloud.requireStudent();logout.hidden=false;logout.onclick=async()=>{await cloud.clearStudentSession();root.location.replace(en?"student-login-en.html":"student-login.html");};let d=routeDecision(profile,root.LEX_CONFIG,null);if(d==="legacy_qa"){root.location.replace(en?"student-en.html":"student.html");return;}if(d==="password_required"){showPasswordGate();return;}if(d!=="resolve"){notice(d);return;}const route=await invoke("lexlearn-course-route-preview-v1",{});d=routeDecision(profile,root.LEX_CONFIG,route);if(d!=="open"){notice(d);return;}course=route.course;await startWithConsent();}catch(e){notice(e?.message==="scope_mismatch"?"scope_mismatch":cloud?.sessionFailure?.(e)?"sign_in":"temporarily_unavailable");}}
 boot();
 })(typeof window!=="undefined"?window:null);
