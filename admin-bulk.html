@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="assets/admin-bulk.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/lexlearn-config.js"></script><script src="assets/cloud-data.js"></script>
-<script src="assets/admin-bulk-core.js?v=20261105.memory" defer></script><script src="assets/admin-bulk.js" defer></script>
+<script src="assets/admin-bulk-core.js?v=20261105.memory" defer></script><script src="assets/admin-bulk.js?v=20261202.kw1" defer></script>
 </head>
 <body>
 <header class="bulkTop"><a href="admin.html#cohorts" class="bulkBrand"><img src="assets/lexlearn-logo.svg" alt=""><span><b>LexLearn</b><small>إنشاء حسابات الطلاب الجماعي</small></span></a><nav><a href="admin.html#cohorts">المجموعات</a><a href="admin-archive.html">الأرشيف</a><a href="admin.html">لوحة الإشراف</a></nav></header>
@@ -18,11 +18,11 @@
 <label>المجموعة <select id="bulkCohort" required><option value="">جارٍ تحميل المجموعات…</option></select></label>
 <p>راجع بيانات المجموعة الأكاديمية قبل إنشاء الحسابات. لا تُملأ القيم الناقصة بافتراضات تلقائية.</p>
 <div class="bulkAcademic">
-<label>الدولة <select id="bulkCountry" required><option value="">اختر الدولة</option><option value="qa">قطر</option><option value="eg">مصر</option><option value="sa">السعودية</option><option value="ae">الإمارات</option></select></label>
+<label>الدولة <select id="bulkCountry" required><option value="">اختر الدولة</option><option value="qa">قطر</option><option value="kw">🇰🇼 الكويت</option><option value="eg">مصر</option><option value="sa">السعودية</option><option value="ae">الإمارات</option></select></label>
 <label>الجامعة <input id="bulkUniversity" maxlength="160" placeholder="اسم الجامعة" required></label>
 <label>الكلية <input id="bulkFaculty" maxlength="160" placeholder="اسم الكلية" required></label>
 <label>الفرقة <input id="bulkYear" maxlength="80" placeholder="السنة الأولى" required></label>
-<label>المادة <select id="bulkCourse" required><option value="">اختر المقرر المدعوم</option><option value="qa-qu-lawc101-rights">نظرية الحق — النسخة التجريبية الحالية</option></select></label>
+<label>المادة <select id="bulkCourse" required><option value="">اختر المقرر المدعوم</option><option value="qa-qu-lawc101-rights">قطر — نظرية الحق</option><option value="kw-ku-law-104">الكويت — أصول القانون (104)</option></select></label>
 </div><div id="bulkScope" class="bulkNote"></div></section>
 <section class="bulkPanel">
 <h2>1. إدخال الأسماء</h2><p>ألصق أسماء الطلاب، كل اسم في سطر، أو ملف CSV يتضمن الأعمدة name وusername. يمكن أيضًا اختيار PDF أو صورة؛ راجع نتائج القراءة قبل إنشاء أي حساب.</p>
