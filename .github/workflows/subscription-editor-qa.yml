@@ -41,3 +41,4 @@ jobs:
           trap 'kill "$pid" || true' EXIT
           for attempt in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8765/admin-subscriptions.html && break || sleep 1; done
           node scripts/verify-subscription-browser.cjs
+          node scripts/verify-theme-typography-browser.cjs

@@ -439,6 +439,10 @@ html[data-learner-theme=dark] :is(.skillStageScorecard .progressSkill,.levelSkil
 html[data-learner-theme=dark] #studentTrainingApp .stage--recall{
  --session-accent:#83a9bd;
 }
+/* Typography shared by both learner themes. */
+html[data-learner-theme] #studentTrainingApp #adaptiveUnknown{
+ font-weight:700;}
+
 /* Keep the hint discoverable, but visibly secondary to the burgundy save CTA. */
 html[data-learner-theme=dark] #studentTrainingApp #adaptiveUnknown{
  background:#2b405c;
@@ -446,7 +450,6 @@ html[data-learner-theme=dark] #studentTrainingApp #adaptiveUnknown{
  border:1px solid #758ea8;
  border-radius:12px;
  box-shadow:0 3px 12px #060e1d33;
- font-weight:700;
  min-height:48px;
 }
 html[data-learner-theme=dark] #studentTrainingApp #adaptiveUnknown:hover:not(:disabled){
