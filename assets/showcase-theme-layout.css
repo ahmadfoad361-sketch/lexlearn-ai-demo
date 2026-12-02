@@ -36,8 +36,8 @@ html[data-learner-theme] #showcaseApp .stageCard:has(textarea)>h2::before{
 }
 html[data-learner-theme="dark"] #showcaseApp .stageCard:has(.choices)>h2::before,
 html[data-learner-theme="dark"] #showcaseApp .stageCard:has(textarea)>h2::before{
- background:var(--lx-raised);
- color:var(--lx-accent);
+ background:var(--lx-accent);
+ color:var(--lx-bg);
 }
 html[data-learner-theme] #showcaseApp .stageCard .choices .choice{
  min-height:54px;

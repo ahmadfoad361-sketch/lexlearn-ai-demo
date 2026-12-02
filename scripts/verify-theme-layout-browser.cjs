@@ -10,12 +10,21 @@ async function snapshot(page){return page.evaluate(props=>{
  });
 },geometry);}
 const geometryFailures=[];
+async function assertQuestionBadge(page,label){
+ const question=page.locator('.stageCard:has(.choices)>h2,.stageCard:has(textarea)>h2');
+ if(!await question.count())return;
+ const colors=await question.evaluate(e=>({question:getComputedStyle(e).backgroundColor,badge:getComputedStyle(e,'::before').backgroundColor}));
+ assert.notEqual(colors.badge,'rgba(0, 0, 0, 0)',label+' question label must keep a visible capsule');
+ assert.notEqual(colors.badge,colors.question,label+' question label must remain visually separate');
+}
 async function compare(page,label){
  await page.locator('#learnerThemeToggle').focus();await page.mouse.move(0,0);
  assert.equal(await page.locator('html').getAttribute('data-learner-theme'),'light');
+ await assertQuestionBadge(page,label+'/light');
  const light=await snapshot(page),lightColor=await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);
  await page.locator('#learnerThemeToggle').click();
  assert.equal(await page.locator('html').getAttribute('data-learner-theme'),'dark');
+ await assertQuestionBadge(page,label+'/dark');
  const dark=await snapshot(page),darkColor=await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);
  assert.notEqual(darkColor,lightColor,label+' palette must still switch');
  const differences=[];
