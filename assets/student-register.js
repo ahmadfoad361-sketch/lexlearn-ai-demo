@@ -11,6 +11,30 @@ var ar=document.documentElement.lang==="ar",
  startButton=document.getElementById("startTraining");
 function say(a,b){return ar?a:b;}
 function show(message,error){status.textContent=message;status.className=error?"error":"ok";}
+// A private invitation is carried in the fragment, never in request URLs or telemetry.
+var fragment=new URLSearchParams(location.hash.slice(1));
+var invitationPresent=fragment.has("invite");
+var invitationToken=fragment.get("invite")||"";
+var invitationValid=/^[a-f0-9]{64}$/.test(invitationToken);
+if(invitationPresent){
+ history.replaceState(history.state,"",location.pathname+location.search);
+ if(!invitationValid){
+  button.disabled=true;
+  show(say("رابط الدعوة غير صالح. اطلب رابطًا جديدًا من LexLearn.","Invalid invitation. Request a new link from LexLearn."),true);
+ }else{
+  var setupPrivateEvaluation=function(){
+   [["country","kw"],["university","جامعة الكويت"],["faculty","كلية الحقوق"],["year","السنة الأولى"]].forEach(function(pair){
+    var el=document.getElementById(pair[0]);
+    if(el){el.value=pair[1];el.disabled=true;}
+   });
+   var scope=document.querySelector(".pilotScope");
+   if(scope)scope.textContent=say("دعوة تقييم خاصة: مسار الكويت — مدخل القانون. هذه تجربة شخصية وليست قيدًا جامعيًا رسميًا أو مشاركة في الدراسة البحثية. اختر كلمة مرورك بنفسك.","Private evaluation invitation: Kuwait — Introduction to Law. This is a personal evaluation, not formal university enrollment or participation in research. Choose your own password.");
+   button.textContent=say("تفعيل حساب التقييم الخاص","Activate private evaluation");
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupPrivateEvaluation,{once:true});
+  else setupPrivateEvaluation();
+ }
+}
 function normalizePhone(value){
  var phone=String(value||"").trim().replace(/[\s().-]/g,"");
  if(phone.startsWith("00"))phone="+"+phone.slice(2);
@@ -28,6 +52,7 @@ copyButton.addEventListener("click",async function(){
 });
 form.addEventListener("submit",async function(ev){
  ev.preventDefault();
+ if(invitationPresent&&!invitationValid)return;
  var name=document.getElementById("fullName").value.trim(),
   email=document.getElementById("email").value.trim().toLowerCase(),
   phoneInput=document.getElementById("whatsapp").value,
@@ -69,7 +94,7 @@ form.addEventListener("submit",async function(ev){
   var response=await db.functions.invoke("student-register-whatsapp",{body:{
    name:name,email:email||null,whatsapp_e164:whatsapp||null,
    password:password,university:university,faculty:faculty,academic_section:academicSection||null,student_registration_number:studentNumber||null,institutional_group_email:groupEmail||null,year_label:year,
-   country_code:country,accepted_privacy:true,accepted_external_ai:true,accepted_terms_version:"2026-10-23-v6",website:""
+   country_code:country,accepted_privacy:true,accepted_external_ai:true,accepted_terms_version:"2026-10-23-v6",website:"",invitation_token:invitationValid?invitationToken:undefined
   }});
   var code=response.data&&response.data.error;
   if(!code&&response.error&&response.error.context&&typeof response.error.context.json==="function"){
@@ -77,6 +102,7 @@ form.addEventListener("submit",async function(ev){
   }
   if(response.error||!response.data||response.data.ok!==true||!response.data.username){
    if(code==="too_many_registrations")throw new Error("rate_limit");
+   if(code==="invitation_invalid")throw new Error("invitation_invalid");
    throw new Error("registration_failed");
   }
   var username=String(response.data.username);
@@ -105,7 +131,7 @@ form.addEventListener("submit",async function(ev){
   }
   form.reset();
  }catch(e){
-  show(e.message==="rate_limit"?
+  show(e.message==="invitation_invalid"?say("الدعوة غير متاحة أو استُخدمت من قبل. تواصل مع LexLearn.","This invitation is unavailable or has already been used. Contact LexLearn."):e.message==="rate_limit"?
    say("طلبات التسجيل من هذه الشبكة كثيرة الآن. حاول لاحقًا أو استخدم شبكة أخرى.","Too many registrations on this network. Try later or use another connection."):
    say("تعذر إنشاء الحساب الآن. حاول مجددًا أو اطلب مساعدة المشرف.","Unable to create an account right now. Please try again or ask a supervisor for help."),true);
  }finally{button.disabled=false;}
