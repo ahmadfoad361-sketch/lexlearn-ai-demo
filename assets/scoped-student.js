@@ -1,12 +1,12 @@
 (function(root){
 "use strict";
-const STAGE="https://htctvnznmimylwvtwtnv.supabase.co";
+const PROJECTS=Object.freeze({staging:"https://htctvnznmimylwvtwtnv.supabase.co",production:"https://emxiuwcuxyljfynnzpnh.supabase.co"});
 function routeDecision(profile,config,route){
  if(!profile||profile.role!=="student"||profile.active!==true||profile.account_status!=="active")return "sign_in";
  if(profile.country_code==="qa")return "legacy_qa";
  if(!profile.country_code||profile.country_code==="other")return "country_required";
  if(profile.must_change_password===true)return "password_required";
- if(config?.supabaseUrl!==STAGE||config?.mode!=="staging")return "course_not_released";
+ if(!Object.prototype.hasOwnProperty.call(PROJECTS,config?.mode)||config?.supabaseUrl!==PROJECTS[config.mode])return "course_not_released";
  if(!route)return "resolve";
  if(route.status!=="route_identified_requires_lifecycle")return route.status||"course_not_released";
  if(!route.course||route.course.country_code!==profile.country_code||typeof route.course.course_id!=="string"||!route.course.course_id)return "scope_mismatch";

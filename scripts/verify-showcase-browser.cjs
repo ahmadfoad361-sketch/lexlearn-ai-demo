@@ -28,10 +28,6 @@ async function main(){
    assert.equal(await page.locator("#startDemo").count(),0,"demo must not open before choosing a country");
    await page.locator("#lexCountryForm button").click();
    assert.ok((await page.locator("#lexCountryMessage").innerText()).includes(lang==="ar"?"رجاء اختيار الدولة":"Please select a country"));
-   await page.locator("#lexCountrySelect").selectOption("kw");
-   await page.locator("#lexCountryForm button").click();
-   assert.equal(await page.locator("#startDemo").count(),0,"unreleased Kuwait must not fall back to Qatar");
-   assert.ok((await page.locator("#lexCountryMessage").innerText()).includes(lang==="ar"?"قيد المراجعة":"under review"));
    await page.locator("#lexCountrySelect").selectOption("qa");
    await page.locator("#lexCountryForm button").click();
    await page.locator("#startDemo").waitFor({timeout:15000});

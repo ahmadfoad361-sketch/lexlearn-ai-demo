@@ -4,6 +4,7 @@
 // Seed names checked against the education authorities' university directories, 29 Oct 2026.
 // Additional institutions can always be entered; this is a suggestion list, not an eligibility list.
 var catalog={
+ kw:[["جامعة الكويت","Kuwait University"]],
  qa:[["Qatar University","جامعة قطر"],["Lusail University","جامعة لوسيل"],["Hamad Bin Khalifa University","جامعة حمد بن خليفة"],["University of Doha for Science and Technology","جامعة الدوحة للعلوم والتكنولوجيا"],["Doha Institute for Graduate Studies","معهد الدوحة للدراسات العليا"]],
  eg:[["جامعة طنطا","Tanta University"],["جامعة القاهرة","Cairo University"],["جامعة عين شمس","Ain Shams University"],["جامعة الإسكندرية","Alexandria University"],["جامعة المنصورة","Mansoura University"],["جامعة الزقازيق","Zagazig University"],["جامعة أسيوط","Assiut University"],["جامعة بنها","Benha University"],["جامعة المنوفية","Menoufia University"],["جامعة كفر الشيخ","Kafrelsheikh University"],["جامعة قناة السويس","Suez Canal University"],["جامعة دمنهور","Damanhour University"]],
  sa:[["جامعة الملك سعود","King Saud University"],["جامعة الملك عبدالعزيز","King Abdulaziz University"],["جامعة طيبة","Taibah University"],["جامعة أم القرى","Umm Al-Qura University"],["الجامعة الإسلامية","Islamic University of Madinah"],["جامعة الإمام محمد بن سعود الإسلامية","Imam Mohammad Ibn Saud Islamic University"],["جامعة الملك فيصل","King Faisal University"],["جامعة القصيم","Qassim University"],["جامعة جدة","University of Jeddah"]],
@@ -26,6 +27,9 @@ function mount(form){
  var uni=form.querySelector('[name="university"],#university,#uni,#cohortUniversity');
  var faculty=form.querySelector('[name="faculty"],#faculty,#cohortFaculty');
  if(!country||!uni||!faculty)return;
+ // A registration link may carry an explicit country choice; it never changes an authenticated profile.
+ var requested=new URLSearchParams(location.search).get("country");
+ if(form.querySelector("#fullName")&&requested&&Array.from(country.options).some(function(o){return o.value===requested;}))country.value=requested;
  var labels=[country,uni,faculty].map(function(e){return e.closest('label');});
  if(labels.some(function(e){return !e;})||!labels.every(function(e){return e.parentElement===labels[0].parentElement;}))return;
  form.dataset.academicPicker="1";
