@@ -9,3 +9,6 @@ html[data-theme=dark] .amb-panel{background:#1b2a40;color:#f9f4ef;border-color:#
 
 /* FAQ-first flow and explicit visitor qualification. */
 .amb-panel [hidden]{display:none!important}.amb-qualifier{display:grid;gap:10px;padding:14px;margin:12px 0;border:1px solid #8a1f3950;border-radius:12px}.amb-qualifier label{font-weight:700}.amb-role-choice{min-height:44px;appearance:auto;resize:none}.amb-qualifier .amb-btn{justify-self:start}.amb-panel .amb-quick-label:not(:first-child){margin-top:10px}html[data-theme=dark] .amb-role-choice{background:#243650;color:#f9f4ef}
+
+/* Compact, expandable disclosure and clear qualification controls. */
+.amb-panel>.amb-note{margin-top:10px;font-size:12px;line-height:1.5}.amb-privacy{margin:3px 0 10px;padding:0;border:0;background:transparent;box-shadow:none}.amb-privacy>summary{cursor:pointer;width:fit-content;max-width:100%;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:12px}.amb-privacy>p{margin:7px 0;line-height:1.65}.amb-qualifier .amb-btn{min-width:84px}html[data-theme=dark] .amb-note{color:#c1ccdb}
