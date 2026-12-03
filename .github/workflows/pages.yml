@@ -104,18 +104,41 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Verify published commit and required routes
+      - name: Verify published commit, conference and exact ambassador assets
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
           EXPECTED_SHA: ${{ github.sha }}
         run: |
-          for attempt in $(seq 1 12); do
-            if curl --fail --silent "${SITE_URL}build-manifest.json" -o /tmp/manifest.json && node -e 'if(require("/tmp/manifest.json").commit!==process.env.EXPECTED_SHA)process.exit(1)'; then
-              for route in index.html diagnostic.html student-path.html instructor.html student-login.html; do
-                curl --fail --silent --output /dev/null "${SITE_URL}${route}" || exit 1
-              done
-              exit 0
-            fi
-            sleep 10
-          done
-          exit 1
+          node <<'NODE'
+          const fs=require('node:fs'),crypto=require('node:crypto');
+          const sha=process.env.EXPECTED_SHA, root=new URL(process.env.SITE_URL);
+          const local=JSON.parse(fs.readFileSync('dist-site/build-manifest.json','utf8'));
+          const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+          async function get(path,bypass=false){
+            const url=new URL(path,root);
+            if(bypass)url.searchParams.set('release',sha);
+            const response=await fetch(url,{cache:'no-store',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(15000)});
+            if(!response.ok)throw Error(url.pathname+' HTTP '+response.status);
+            return Buffer.from(await response.arrayBuffer());
+          }
+          (async()=>{
+            for(let attempt=1;attempt<=12;attempt++){
+              try{
+                for(const bypass of [true,false]){
+                  const live=JSON.parse(await get('build-manifest.json',bypass));
+                  if(live.commit!==sha)throw Error('Stale public manifest: '+live.commit);
+                  const html=await get('conference.html',bypass);
+                  if(hash(html)!==local.pages['conference.html'])throw Error('Stale conference HTML');
+                  for(const ext of ['js','css']){
+                    const name=Object.keys(local.assets).find(p=>p.startsWith('assets/conference-ambassador-')&&p.endsWith('.'+ext));
+                    if(!name||!html.toString().includes(name))throw Error('Fingerprint missing from public conference: '+ext);
+                    if(hash(await get(name,bypass))!==local.assets[name])throw Error('Public ambassador asset mismatch: '+name);
+                  }
+                }
+                for(const route of ['index.html','diagnostic.html','student-path.html','instructor.html','student-login.html'])await get(route);
+                console.log('PASS: ordinary and cache-busted live conference HTML, JS and CSS match the reviewed commit '+sha);
+                return;
+              }catch(e){console.log('Attempt '+attempt+': '+e.message);if(attempt===12)throw e;await new Promise(r=>setTimeout(r,10000));}
+            }
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          NODE
