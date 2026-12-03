@@ -47,6 +47,50 @@ jobs:
         run: node scripts/security-public-boundary.cjs
       - name: Verify local dependencies and navigation
         run: node scripts/verify-public-links.cjs
+  public-cache-audit:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Audit ordinary public requests and direct GitHub Pages addresses
+        run: |
+          node <<'NODE'
+          const dns=require('node:dns').promises,fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
+          const host='lexlearnsmart.com',root='https://'+host+'/',dir=fs.mkdtempSync(path.join(os.tmpdir(),'lex-cache-'));
+          const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
+          function get(route,ip,refresh=false){
+            const args=['--fail','--silent','--show-error','--max-time','20','--dump-header',path.join(dir,'headers'),'--output',path.join(dir,'body')];
+            if(ip)args.push('--resolve',host+':443:'+ip);
+            const url=new URL(route,root);
+            if(refresh){url.searchParams.set('audit',String(Date.now()));args.push('-H','Cache-Control: no-cache');}
+            execFileSync('curl',[...args,url.href]);
+            const headers=fs.readFileSync(path.join(dir,'headers'),'utf8').split(/\r?\n/).filter(s=>/^(server|age|cache-control|cf-cache-status|x-cache|via|etag|date|x-served-by):/i.test(s));
+            console.log((ip||'ordinary DNS')+' '+route+' '+(refresh?'refresh':'ordinary')+' '+headers.join(' | '));
+            return fs.readFileSync(path.join(dir,'body'));
+          }
+          (async()=>{
+            const addresses=await dns.resolve4(host);
+            console.log('Public IPv4: '+addresses.join(', '));
+            const baseline=JSON.parse(get('build-manifest.json',null,true));
+            if(!baseline.pages?.['conference.html'])throw Error('Current release has no conference integrity hash');
+            for(const ip of [null,...addresses]){
+              const m=JSON.parse(get('build-manifest.json',ip));
+              console.log((ip||'ordinary DNS')+' commit '+m.commit);
+              if(m.commit!==baseline.commit)throw Error('Stale ordinary manifest at '+(ip||'ordinary DNS'));
+              const html=get('conference.html',ip);
+              if(digest(html)!==baseline.pages['conference.html'])throw Error('Stale ordinary conference HTML at '+(ip||'ordinary DNS'));
+              for(const ext of ['js','css']){
+                const name=Object.keys(baseline.assets).find(p=>p.startsWith('assets/conference-ambassador-')&&p.endsWith('.'+ext));
+                if(!name||!html.toString().includes(name)||digest(get(name,ip))!==baseline.assets[name])throw Error('Stale ambassador '+ext+' at '+(ip||'ordinary DNS'));
+              }
+            }
+            console.log('PASS: ordinary public page and exact ambassador assets match fresh release '+baseline.commit+' on all tested addresses.');
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          NODE
   deploy:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -117,7 +161,7 @@ jobs:
           async function get(path,bypass=false){
             const url=new URL(path,root);
             if(bypass)url.searchParams.set('release',sha);
-            const response=await fetch(url,{cache:'no-store',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(15000)});
+            const response=await fetch(url,{...(bypass?{cache:'no-store',headers:{'Cache-Control':'no-cache'}}:{}),signal:AbortSignal.timeout(15000)});
             if(!response.ok)throw Error(url.pathname+' HTTP '+response.status);
             return Buffer.from(await response.arrayBuffer());
           }
