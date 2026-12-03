@@ -184,6 +184,22 @@ for(const asset of assets){
  if(!source.equals(built))throw new Error("Stale public asset: "+asset);
  manifest.assets["assets/"+asset]=crypto.createHash("sha256").update(built).digest("hex");
 }
+// Use content-addressed ambassador assets: a CDN cannot serve older code under a new path.
+const conferencePath=path.join(out,"conference.html");
+let conferenceHtml=fs.readFileSync(conferencePath,"utf8");
+for(const ext of ["js","css"]){
+ const original="assets/conference-ambassador."+ext;
+ const digest=manifest.assets[original];
+ const fingerprinted="assets/conference-ambassador-"+digest.slice(0,20)+"."+ext;
+ fs.copyFileSync(path.join(out,original),path.join(out,fingerprinted));
+ manifest.assets[fingerprinted]=digest;
+ const previous=original+"?v="+buildId;
+ if(conferenceHtml.split(previous).length!==2)throw Error("Unexpected ambassador asset reference: "+original);
+ conferenceHtml=conferenceHtml.replace(previous,fingerprinted);
+}
+conferenceHtml=conferenceHtml.replace("</head>",'<meta name="lexlearn-ambassador-release" content="'+buildId+'"></head>');
+fs.writeFileSync(conferencePath,conferenceHtml);
+manifest.pages={"conference.html":crypto.createHash("sha256").update(fs.readFileSync(conferencePath)).digest("hex")};
 fs.writeFileSync(path.join(out,"build-manifest.json"),JSON.stringify(manifest,null,2)+"\n");
 
 // Release-gate: the student self-registration route and both languages must be present.
