@@ -1,4 +1,40 @@
 (()=>{"use strict";
+const ambassadorMaintenance = true;
+if (ambassadorMaintenance) {
+ const panels = [];
+ for (const [role, id] of Object.entries({student:"demo", university:"pilot", investor:"vision"})) {
+  const host = document.getElementById(id);
+  if (!host) continue;
+  const box = document.createElement("section");
+  box.className = "amb-panel";
+  box.id = "ambassador-" + role;
+  const message = document.createElement("p");
+  box.append(message);
+  const links = [];
+  for (const id of ["emailContact", "waBusiness"]) {
+   const source = document.getElementById(id);
+   if (!source) continue;
+   const link = document.createElement("a");
+   link.className = "button buttonSecondary";
+   link.href = source.href;
+   box.append(link);
+   links.push([id,link]);
+  }
+  host.insertBefore(box,host.querySelector("details.photo-details") || host.firstChild);
+  panels.push({message, links});
+ }
+ function renderNotice() {
+  const arabic = document.documentElement.lang.toLowerCase().startsWith("ar");
+  for (const {message,links} of panels) {
+   message.textContent = arabic ? "السفير الذكي قيد الإنشاء حاليًا. يمكنكم التواصل مع المدير التنفيذي عبر البريد الإلكتروني أو واتساب." : "The AI ambassador is currently under construction. You can contact the CEO by email or WhatsApp.";
+   for (const [id,link] of links) link.textContent = id === "emailContact" ? (arabic ? "البريد الإلكتروني" : "Email") : (arabic ? "واتساب" : "WhatsApp");
+  }
+ }
+ renderNotice();
+ new MutationObserver(renderNotice).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+ return;
+}
+
 const root=document.documentElement, endpoint=document.querySelector('meta[name="lexlearn-ambassador-endpoint"]')?.content==="staging"?"https://htctvnznmimylwvtwtnv.supabase.co/functions/v1/lexlearn-conference-ambassador":"https://emxiuwcuxyljfynnzpnh.supabase.co/functions/v1/lexlearn-conference-ambassador";
 const roleIds={student:"demo",university:"pilot",investor:"vision"};
 const copy={
