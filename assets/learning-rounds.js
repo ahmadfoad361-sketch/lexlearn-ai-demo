@@ -131,7 +131,7 @@ async function mountPractice(node,o){
    function render(){
     body.innerHTML="<p>"+tr(o.lang,"جرّب شكلًا مختلفًا للسؤال نفسه أو للمهارة نفسها. هذه محاولة تدريبية لا تغيّر درجات الجلسة.","Try another format for the same question or skill. This practice does not change session scores.")+"</p>"+
      "<div class='roundTaskKinds' role='group' aria-label='"+tr(o.lang,"نوع المهمة","Task format")+"'>"+options.map(function(v,n){return "<button type='button' data-round-kind='"+n+"' aria-pressed='"+(chosen===v)+"'>"+esc(names[n])+"</button>";}).join("")+"</div>"+
-     "<h3>"+esc(field(chosen.item,"title",o.lang))+"</h3>"+context(chosen.item,o.lang)+
+     (typeof o.renderLawRail==="function"?o.renderLawRail(chosen.item,o.lang):"")+"<h3>"+esc(field(chosen.item,"title",o.lang))+"</h3>"+context(chosen.item,o.lang)+
      (chosen.kind==="application"?"<div class='roundRoles' role='group' aria-label='"+tr(o.lang,"منظور السؤال","Question perspective")+"'>"+["none","judge","lawyer","professor"].map(function(k){return "<button type='button' data-round-role='"+k+"' aria-pressed='"+(role===k)+"'>"+roleName(k,o.lang)+"</button>";}).join("")+"</div>":"")+
      "<div class='roundTaskPrompt'>"+prompt(chosen,role,o.lang)+"</div>"+
      "<details class='roundOriginal'><summary>"+tr(o.lang,"السؤال الأصلي المعتمد","Original approved question")+"</summary><p style='white-space:pre-wrap'>"+esc(field(chosen.item,"prompt",o.lang))+"</p></details>"+

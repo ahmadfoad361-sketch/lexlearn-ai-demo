@@ -56,7 +56,7 @@ async function mountReview(node,opts){
   var selected=reviewSource(prior.data,n);
   if(!selected){node.textContent="";return;}
   var question=selected.task,style=root.LEX_QUESTION_STYLE,reviewPrompt=textOf(question,lang);
-  visible(node,"<section class='lexExtensionCard' aria-labelledby='lexRecallTitle'><p class='lexExtensionEyebrow'>"+
+  visible(node,"<section class='lexExtensionCard' aria-labelledby='lexRecallTitle'>"+(typeof opts.renderLawRail==="function"?opts.renderLawRail(question,lang):"")+"<p class='lexExtensionEyebrow'>"+
    tr(lang,"مراجعة ذكية مدمجة","Integrated recall")+"</p><h3 id='lexRecallTitle'>"+
    tr(lang,"سؤال من الموضوعات التي درستها","One question from your earlier learning")+"</h3><p>"+
    tr(lang,"استرجع المعلومة من ذاكرتك دون الرجوع إلى الإجابة السابقة.","Try retrieving the idea without looking back at your previous answer.")+

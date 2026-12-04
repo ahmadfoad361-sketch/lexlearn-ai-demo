@@ -233,7 +233,7 @@ test('dark training recall edge and hint button stay subtle but accessible',()=>
  assert.match(css,/html\[data-learner-theme=dark\] #studentTrainingApp \.stage--recall\{\s*--session-accent:#83a9bd;/);
  assert.match(css,/html\[data-learner-theme=dark\] #studentTrainingApp #adaptiveUnknown\{\s*background:#2b405c;/);
  assert.match(css,/#adaptiveUnknown:focus-visible\{\s*outline:3px solid #e794ab;/);
- assert.match(html,/assets\/learner-experience\.css\?v=20261129\.scorecard1/);
+ assert.match(html,/assets\/learner-experience\.css\?v=20261204\.questionrail1/);
  assert.match(source,/id='adaptiveUnknown'/);
  assert.match(source,/id='adaptiveSubmit'/);
 });
@@ -364,4 +364,28 @@ test('scoped assessment shares the Qatar diagnostic shell, theme assets and opti
  assert.ok(k.includes('id="officialDiagnostic"'));
  assert.match(src,/choice objectiveChoice/);assert.match(src,/diagProgressHeader/);assert.match(src,/diagProgressTrack/);assert.match(src,/diagProgressFill/);assert.match(src,/diagScoreCard/);
  assert.doesNotMatch(k,/assets\/server-diagnostic\.js|assets\/official-diagnostic\.js/);
+});
+
+
+test('article rail follows each displayed question and never the completed session',()=>{
+ const ctx={document:{getElementById:()=>null}};
+ vm.runInNewContext(fs.readFileSync('assets/legal-study.js','utf8'),ctx);
+ vm.runInNewContext(fs.readFileSync('assets/student-path.js','utf8'),ctx);
+ const rail=ctx.LEX_STUDENT_PATH.lawNumberRail;
+ const current={sources:['qa-civil-2004-art49','qa-civil-2004-art50']};
+ const review={sources:['qa-civil-2004-art42','qa-civil-2004-art43']};
+ for(const lang of ['ar','en']){
+  const a=rail(current,lang),b=rail(review,lang);
+  assert.match(a,/<strong>49<\/strong>/);assert.match(a,/<strong>50<\/strong>/);
+  assert.doesNotMatch(a,/<strong>4[23]<\/strong>/);
+  assert.match(b,/<strong>42<\/strong>/);assert.match(b,/<strong>43<\/strong>/);
+  assert.doesNotMatch(b,/<strong>(49|50)<\/strong>/);
+  assert.match(b,lang==='ar'?/مواد السؤال الحالي/:/Articles for this question/);
+  assert.equal(rail(null,lang),'');assert.equal(rail({sources:[]},lang),'');
+ }
+ const student=fs.readFileSync('assets/student-path.js','utf8');
+ assert.ok(student.includes('next&&!completed?lawNumberRail(next,lang())'));
+ assert.doesNotMatch(student,/lawNumberRail\(data\.tasks/);
+ assert.match(fs.readFileSync('assets/learner-extensions.js','utf8'),/opts\.renderLawRail\(question,lang\)/);
+ assert.match(fs.readFileSync('assets/learning-rounds.js','utf8'),/o\.renderLawRail\(chosen\.item,o\.lang\)/);
 });
