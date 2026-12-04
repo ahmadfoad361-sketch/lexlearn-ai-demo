@@ -193,14 +193,14 @@ html[data-learner-theme] .legalNumberChip strong{
  font-variant-numeric:tabular-nums;
 }
 @media(min-width:1540px){
- html[data-learner-theme] .legalNumberRail{
+ html[data-learner-theme] .stage > .legalNumberRail{
   position:fixed;inset-inline-start:18px;top:clamp(115px,17vh,175px);width:112px;z-index:14;
   flex-direction:column;align-items:stretch;gap:7px;padding:10px 8px;
   max-height:calc(100dvh - 160px);overflow:auto;
  }
- html[data-learner-theme] .legalNumberRailCaption{text-align:center;white-space:normal;font-size:.72rem}
- html[data-learner-theme] .legalNumberRailNumbers{flex-direction:column;align-items:center;gap:8px;overflow:visible}
- html[data-learner-theme] .legalNumberChip{width:79px}
+ html[data-learner-theme] .stage > .legalNumberRail .legalNumberRailCaption{text-align:center;white-space:normal;font-size:.72rem}
+ html[data-learner-theme] .stage > .legalNumberRail .legalNumberRailNumbers{flex-direction:column;align-items:center;gap:8px;overflow:visible}
+ html[data-learner-theme] .stage > .legalNumberRail .legalNumberChip{width:79px}
 }
 @media(max-width:600px){
  html[data-learner-theme] .legalNumberRail{top:4px;padding:5px 8px;gap:8px;border-radius:10px}
