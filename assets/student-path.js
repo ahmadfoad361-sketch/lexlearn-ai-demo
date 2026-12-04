@@ -32,12 +32,12 @@ function previousAnswerTitle(item,task){
 }
 function lawContext(ids){return root.LEX_LEGAL_STUDY?root.LEX_LEGAL_STUDY.context(ids||[],lang()):"";}
 // A small, always-readable reference index. Display numbers only; no answer text is disclosed.
-function lawNumberRail(tasks,language){
+function lawNumberRail(task,language){
  var study=root.LEX_LEGAL_STUDY;if(!study||typeof study.numbers!=="function")return "";
- var ids=[];(tasks||[]).forEach(function(item){if(item&&Array.isArray(item.sources))ids=ids.concat(item.sources);});
+ var ids=task&&Array.isArray(task.sources)?task.sources:[];
  var numbers=study.numbers(ids);
  if(!numbers.length)return "";
- var english=language==="en",heading=english?"Articles in this session":"مواد هذه الجلسة";
+ var english=language==="en",heading=english?"Articles for this question":"مواد السؤال الحالي";
  return "<aside class='legalNumberRail' aria-label='"+heading+"'><span class='legalNumberRailCaption'>"+heading+"</span>"+
  "<div class='legalNumberRailNumbers'>"+numbers.map(function(n){
  return "<span class='legalNumberChip' aria-label='"+(english?"Article ":"المادة ")+n+"'><small>"+(english?"Art.":"مادة")+"</small><strong>"+n+"</strong></span>";
@@ -293,7 +293,7 @@ async function boot(){
   var continuityKey="lexlearn-route-v1:"+COURSE+":"+uid;
   var sessionPriority=null,sessionRouteKey="",hintedItems=new Set();
   var learningRounds=root.LEX_LEARNING_ROUNDS;
-  function roundOptions(){return {cloud:cloud,uid:uid,session:selected,lang:lang(),data:data,hasDraft:function(){return Array.from(host.querySelectorAll("textarea")).some(function(a){return String(a.value||"").trim().length>0;});}};}
+  function roundOptions(){return {cloud:cloud,uid:uid,session:selected,lang:lang(),data:data,renderLawRail:lawNumberRail,hasDraft:function(){return Array.from(host.querySelectorAll("textarea")).some(function(a){return String(a.value||"").trim().length>0;});}};}
   function readRoute(key){try{return JSON.parse(root.sessionStorage.getItem(key)||"null");}catch(_){return null;}}
   function writeRoute(key,value){try{root.sessionStorage.setItem(key,JSON.stringify(value));}catch(_){}}
   var lastRoute=readRoute(continuityKey);
@@ -442,7 +442,7 @@ async function boot(){
    var resume=next?"<section class='learnerWelcome'><div><h2>"+t("تدريبك التالي جاهز","Your next practice is ready")+"</h2><p>"+t("إجاباتك السابقة محفوظة؛ أكمل خطوة واحدة الآن.","Your previous answers are saved. Continue one step at a time.")+"</p></div><a href='#currentPractice'>"+t("أكمل تدريبك","Continue practice")+"</a></section>":"";
    var stageKind=next&&["recall","understanding","exam_execution"].includes(next.dimension)?next.dimension:"foundation";
     // Distinguish task types visually; assessment fields and progression stay unchanged.
-    var main="<div id='learningRoundSlot'></div>"+resume+"<section class='stage stage--"+stageKind+"'>"+lawNumberRail(data.tasks,lang())+"<h1>"+esc(name)+"</h1>"+why+
+    var main="<div id='learningRoundSlot'></div>"+resume+"<section class='stage stage--"+stageKind+"'>"+(next&&!completed?lawNumberRail(next,lang()):"")+"<h1>"+esc(name)+"</h1>"+why+
     "<p>"+t("أُرسلت ","Saved ")+saved.length+" / "+data.tasks.length+t(" إجابات محفوظة في حسابك."," answers to your account.")+"</p>"+
     completedFeedback;
    if(saved.some(heldGrade))main+="<p class='assessmentRecovery' role='status'>"+t("هناك إجابات محفوظة تنتظر استكمال التصحيح بأمان. لم تُحتسب صفرًا، فلا تعِد إرسالها.","Saved answers await safe recovery. No zero was issued; do not resubmit.")+"</p>";
@@ -491,7 +491,7 @@ async function boot(){
     root.LEX_COMPARISON_CARDS.mount(host,lang());
    }
    if(completed&&root.LEX_CONFIG?.learningExtensionsV1===true&&root.LEX_LEARNER_EXTENSIONS){
-    root.LEX_LEARNER_EXTENSIONS.mountReview(host.querySelector("#lexReviewSlot"),{cloud:cloud,uid:uid,session:selected,lang:lang()});
+    root.LEX_LEARNER_EXTENSIONS.mountReview(host.querySelector("#lexReviewSlot"),{cloud:cloud,uid:uid,session:selected,lang:lang(),renderLawRail:lawNumberRail});
     root.LEX_LEARNER_EXTENSIONS.mountCareerCard(host.querySelector("#lexCareerSlot"),{session:selected,lang:lang()});
    }
    var refreshButton=host.querySelector("#refreshGradesNow");
@@ -609,7 +609,7 @@ async function boot(){
   await open(selected);
  }catch(e){reportError(e);}
 }
-root.LEX_STUDENT_PATH={mount:boot,noHtmlScore:noHtmlScore,previousAnswerTitle:previousAnswerTitle,progressModel:progressModel,progressHtml:progressHtml,progressDisplay:progressDisplay,unifiedProgressHtml:unifiedProgressHtml,closedWithoutScore:closedWithoutScore,heldGrade:heldGrade,needsAssessment:needsAssessment,chooseAdaptation:chooseAdaptation,deriveAdaptation:deriveAdaptation,orderedTasks:orderedTasks,recoveryPending:recoveryPending};
+root.LEX_STUDENT_PATH={mount:boot,lawNumberRail:lawNumberRail,noHtmlScore:noHtmlScore,previousAnswerTitle:previousAnswerTitle,progressModel:progressModel,progressHtml:progressHtml,progressDisplay:progressDisplay,unifiedProgressHtml:unifiedProgressHtml,closedWithoutScore:closedWithoutScore,heldGrade:heldGrade,needsAssessment:needsAssessment,chooseAdaptation:chooseAdaptation,deriveAdaptation:deriveAdaptation,orderedTasks:orderedTasks,recoveryPending:recoveryPending};
 if(typeof module!=="undefined"&&module.exports)module.exports=root.LEX_STUDENT_PATH;
 })(typeof window!=="undefined"?window:globalThis);
 
