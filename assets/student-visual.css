@@ -1,0 +1,114 @@
+/* Student pages only. Shared visual tokens, not shared staff styles.
+   Keep existing page structure, semantic states, identity cards and controls. */
+html[data-learner-theme] {
+  --student-navy:#111d31;
+  --student-wine:#8a1f39;
+  --student-radius:16px;
+  --student-control-radius:12px;
+  --student-shadow:0 10px 30px rgba(17,29,49,.08);
+  --navy:#111d31;
+  --maroon:#8a1f39;
+  --wine:#8a1f39;
+}
+html[data-learner-theme=dark] {
+  --student-shadow:0 10px 30px rgba(0,0,0,.23);
+}
+html[data-learner-theme] body {
+  background:var(--lx-bg);
+  color:var(--lx-ink);
+  line-height:1.8;
+}
+html[lang=ar][data-learner-theme] body {
+  font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+}
+html[lang=en][data-learner-theme] body {
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+html[data-learner-theme] :is(button,input,select,textarea) {
+  font-family:inherit;
+}
+html[data-learner-theme] :is(.loginForm,.formCard,.heroSide,.resultCard,.diagCard,.diagHeader,.progressReport,.lexDictionaryCard,.lexDictionaryEmpty,.lexDictionaryHint,.lexQuiz,.lexExtensionCard) {
+  border-radius:var(--student-radius);
+  background:var(--lx-surface);
+  color:var(--lx-ink);
+  border-color:var(--lx-border);
+  box-shadow:var(--student-shadow);
+}
+html[data-learner-theme] body:has(:is(#studentTrainingApp,#studentPractice,#careerApp,.lexExtensionCard))>main {
+  background:var(--lx-surface);
+  color:var(--lx-ink);
+  border-color:var(--lx-border);
+}
+html[data-learner-theme] body.profilePage .profileHeader {
+  background:var(--lx-surface);
+  color:var(--lx-ink);
+  border-color:var(--lx-border);
+}
+html[data-learner-theme] :is(.intro,.heroMain) {
+  background:linear-gradient(145deg,#111d31,#20375e);
+  border-radius:var(--student-radius);
+  color:#fff;
+}
+html[data-learner-theme] :is(.intro,.heroMain) :is(h1,h2,h3) {color:#fff}
+html[data-learner-theme] :is(.intro,.heroMain) p {color:#e3e9f1}
+html[data-learner-theme] :is(.formCard input:not([type=checkbox]):not([type=radio]),.formCard select,.loginForm input:not([type=checkbox]),.passwordGate input,.task textarea,.stage textarea,.lexExtensionCard textarea,.lexDictionaryToolbar input,.lexQuiz textarea) {
+  background:var(--lx-surface);
+  color:var(--lx-ink);
+  border-color:var(--lx-border);
+  border-radius:var(--student-control-radius);
+}
+html[data-learner-theme] :is(.actions button[type=submit],.btn.primary,.actionCard.primary,#serverNext,#beginLegalQuestions,#adaptiveSubmit,.caseNext,.lexDictionaryToolbar button,.lexQuiz button:not(#lexQuizExit),.lexExtensionAction) {
+  background:#8a1f39;
+  color:#fff;
+  border-color:#8a1f39;
+  border-radius:var(--student-control-radius);
+}
+html[data-learner-theme] :is(.lexDictionaryHeader a,.lexDictionaryCard h2,.lexQuizTop button,.lexExtensionEyebrow,.lexExtensionStatus) {color:var(--lx-accent)}
+html[data-learner-theme] :is(.lexDictionaryCard small,.lexDictionaryHint,.lexGlossarySource) {color:var(--lx-muted)}
+html[data-learner-theme] :is(.lexDictionaryCardTop span,.lexQuizChip,.lexQuizReference,.practice-warning,.lexExtensionPrompt,.lexExtensionPreferences) {
+  background:var(--lx-raised);
+  color:var(--lx-ink);
+  border-color:var(--lx-border);
+}
+html[data-learner-theme] :is(button,a,input,select,textarea,summary):focus-visible {
+  outline-color:var(--lx-focus);
+}
+@media(max-width:600px) {
+  html[data-learner-theme] .learnerThemeToggle{max-width:calc(100vw - 36px);}
+}
+/* On the entry forms, keep Back clear of the welcome heading; the mode
+   control occupies the opposite inline corner. No navigation logic changes. */
+html[data-learner-theme] body:has(:is(.loginForm,.formCard)) .ll-back:not(.ll-back-inline) {
+  top:auto;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 18px);
+  min-height:46px;
+  background:var(--lx-surface);
+  color:var(--lx-ink);
+  border-color:var(--lx-border);
+}
+/* Kuwait's native course switch and generated controls use the same design
+   language as portal buttons, without changing their handlers or hierarchy. */
+html[data-learner-theme] .scopedStudent :is(.diagLinks button,.passwordGate button, .privacySettings button) {
+  font:inherit;
+  font-weight:700;
+  background:var(--lx-surface);
+  color:var(--lx-ink);
+  padding:.65rem .9rem;
+  border:1px solid var(--lx-border);
+  border-radius:var(--student-control-radius);
+  cursor:pointer;
+}
+html[data-learner-theme] .scopedStudent .task button {
+  background:#8a1f39;
+  color:#fff;
+  padding:.75rem 1rem;
+  border:1px solid #8a1f39;
+  border-radius:var(--student-control-radius);
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+}
+html[data-learner-theme] .scopedStudent .task button:disabled {opacity:.6;cursor:wait}
+@media(min-width:781px) {
+  html[data-learner-theme] .shell>.intro{align-self:start;justify-content:flex-start}
+}
