@@ -33,7 +33,7 @@ async function readableError(error){
  return messages[code]||"تعذر إتمام العملية. تحقق من الاتصال وحاول مجددًا؛ لا يعني هذا بالضرورة وجود خطأ في البريد.";
 }
 function scopeFields(prefix,showTeacher=false){
- const options=state.courses.filter(c=>c.status==="approved"&&!c.metadata?.reference_track_only).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title_ar||c.id)+' — '+esc(c.id)+'</option>').join("");
+ const options=state.courses.filter(c=>c.country_code!=="kw"&&c.status==="approved"&&!c.metadata?.reference_track_only).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title_ar||c.id)+' — '+esc(c.id)+'</option>').join("");
  return '<div class="grid">'+
  '<label>الدولة<select name="country_code"><option value="qa">قطر</option><option value="eg">مصر</option><option value="sa">السعودية</option><option value="ae">الإمارات</option><option value="other">أخرى</option></select></label>'+
  '<label>الجامعة<input name="university" required maxlength="160" placeholder="اكتب اسم الجامعة بنفس صيغة تسجيل طلابها"></label>'+
@@ -46,9 +46,11 @@ function scopeFields(prefix,showTeacher=false){
 }
 function form(){
  return '<section class="panel"><h1>تسجيل بيانات الأساتذة الجامعيين</h1><p>إضافة حساب أكاديمي من داخل لوحة المشرف فقط، وتحديد المقرر والفرقة والكلية والجامعة.</p>'+
- '<form id="createInstructor">'+scopeFields("new")+'<h3>بيانات الدكتور</h3><div class="grid"><label>اسم عضو هيئة التدريس<input name="name" required maxlength="160" placeholder="أحمد الفقي"></label>'+
+ '<form id="createInstructor"><label>نوع التكليف<select id="staffMode"><option value="direct">تكليف أكاديمي مباشر</option><option value="kw">الكويت — أستاذ أو مشرف مجموعة</option></select></label>'+
+ '<p id="kwStaffHint" class="notice" hidden>لا يرى هذا الحساب أي طالب عند إنشائه. من لوحة الإدارة، اختر المجموعة ثم أسند إليه التدريس أو الإشراف. كرّر الإسناد لكل مجموعة مطلوبة.</p>'+
+ '<fieldset id="directScope">'+scopeFields("new")+'</fieldset><h3>بيانات الحساب</h3><div class="grid"><label>اسم عضو هيئة التدريس<input name="name" required maxlength="160" placeholder="أحمد الفقي"></label>'+
  '<label>البريد الإلكتروني للدكتور<input name="email" type="email" required maxlength="254" placeholder="professor@gmail.com" autocomplete="email" dir="ltr"></label>'+
- '<label>اللقب العلمي<select name="academic_title"><option>دكتور</option><option>أستاذ مساعد</option><option>أستاذ مشارك</option><option>أستاذ</option></select></label>'+
+ '<label>اللقب<select name="academic_title"><option>دكتور</option><option>مشرف مجموعة</option><option>أستاذ مساعد</option><option>أستاذ مشارك</option><option>أستاذ</option></select></label>'+
  '<label>التخصص<input name="specialization" maxlength="160" placeholder="القانون المدني"></label>'+
  '<label>رقم واتساب دولي (اختياري)<input name="whatsapp" placeholder="+201000000000"></label></div>'+
  '<p class="hint">يُقبل Gmail والبريد الشخصي أو الجامعي. يُستخدم هذا البريد لتسجيل دخول الدكتور.</p>'+
@@ -104,10 +106,23 @@ function useCohortDefaults(form){
  }
 }
 function page(){
- APP.innerHTML=(state.cohort?'<section class="panel notice"><h2>إضافة أستاذ جامعي لمجموعة '+esc(state.cohort.name)+'</h2><p>بيانات الجامعة والكلية والفرقة والمادة أدناه مملوءة تلقائيًا. اختر إسناد تكليف لدكتور مسجل أو أنشئ حساب دكتور جديدًا. التكليف يشمل الطلاب المطابقين لنفس النطاق الأكاديمي.</p><a href="admin.html#cohorts">العودة إلى المجموعات</a></section>':'')+'<section class="panel"><span class="eyebrow">إدارة أكاديمية مستقلة عن الطلاب</span><h1>حسابات أساتذة الجامعات</h1><p>يتم إصدار اسم الدخول وكلمة مرور مؤقتة من المشرف. لا يظهر للدكتور شيء من وظائف إدارة الطالب أو أدوات مراجعة المحتوى.</p><a href="instructor-login.html" target="_blank" rel="noopener">فتح بوابة دخول الدكتور وإرسال رابطها إليه</a></section>'+
+ const kuwaitGroup=state.cohort?.country_code==="kw";
+ APP.innerHTML=(kuwaitGroup?'<section class="panel notice">تُدار تكليفات مجموعات الكويت من <a href="admin.html">لوحة الإدارة</a>. يمكنك إنشاء حساب جديد هنا.</section>':state.cohort?'<section class="panel notice"><h2>إضافة أستاذ جامعي لمجموعة '+esc(state.cohort.name)+'</h2><p>بيانات الجامعة والكلية والفرقة والمادة أدناه مملوءة تلقائيًا. اختر إسناد تكليف لدكتور مسجل أو أنشئ حساب دكتور جديدًا. التكليف يشمل الطلاب المطابقين لنفس النطاق الأكاديمي.</p><a href="admin.html#cohorts">العودة إلى المجموعات</a></section>':'')+'<section class="panel"><span class="eyebrow">إدارة أكاديمية مستقلة عن الطلاب</span><h1>حسابات أساتذة الجامعات</h1><p>يتم إصدار اسم الدخول وكلمة مرور مؤقتة من المشرف. لا يظهر للدكتور شيء من وظائف إدارة الطالب أو أدوات مراجعة المحتوى.</p><a href="instructor-login.html" target="_blank" rel="noopener">فتح بوابة دخول الدكتور وإرسال رابطها إليه</a></section>'+
  (state.credential?'<section class="panel notice"><h2>بيانات الدخول الأولية — تظهر مرة واحدة</h2><p>البريد الإلكتروني: <b>'+esc(state.credential.email)+'</b></p><p>كلمة المرور المؤقتة: <b>'+esc(state.credential.temporary_password)+'</b></p><div class="actions"><button id="copyTeacherPassword" type="button" class="primary">نسخ كلمة المرور فقط</button><button id="copyTeacher" type="button" class="secondary">نسخ بيانات الدخول كاملة</button></div><p class="hint">'+(state.credential.login_verified?'تم اختبار كلمة المرور الجديدة بنجاح من خدمة الدخول. ':'')+'سلّمها للدكتور بقناة آمنة واطلب منه تغيير كلمة المرور. لا نحتفظ بها داخل سجل الإدارة.</p></section>':'')+
  form()+list();
- if(state.cohort){
+ const mode=document.getElementById("staffMode"),scope=document.getElementById("directScope");
+ const submit=document.querySelector('#createInstructor [type="submit"]');
+ const directLabel=submit.textContent;
+ if(kuwaitGroup)mode.value="kw";
+ mode.onchange=()=>{
+  const kw=mode.value==="kw";
+  scope.disabled=scope.hidden=kw;
+  document.getElementById("kwStaffHint").hidden=!kw;
+  submit.textContent=kw?"إنشاء الحساب دون إسناد":directLabel;
+  document.getElementById("createStatus").textContent="";
+ };
+ mode.onchange();
+ if(state.cohort&&!kuwaitGroup){
   useCohortDefaults(document.getElementById("createInstructor"));
   useCohortDefaults(document.getElementById("assignInstructor"));
  }
@@ -116,7 +131,9 @@ function page(){
  document.getElementById("createInstructor").onsubmit=async e=>{
   e.preventDefault();const b=Object.fromEntries(new FormData(e.currentTarget));
   const status=document.getElementById("createStatus"),submit=e.currentTarget.querySelector('[type="submit"]');if(!validDoctorName(b.name)){status.textContent="اسم الدكتور يجب أن يتكون من كلمتين على الأقل، بخلاف اللقب العلمي.";return;}submit.disabled=true;status.textContent="جارٍ إنشاء حساب الدكتور…";
-  try{const x=await C.functions.invoke("admin-manage-instructors",{body:{action:"create",...b}});
+  // The disabled fieldset is excluded from FormData. No implicit course or year.
+  const body=mode.value==="kw"?{...b,country_code:"kw",action:"create-kw-staff"}:{...b,action:"create"};
+  try{const x=await C.functions.invoke("admin-manage-instructors",{body});
    if(x.error||!x.data?.ok)throw x.error||Error(x.data?.error);
    state.credential=x.data;await reload();
   }catch(error){status.textContent=await readableError(error);}finally{submit.disabled=false;}

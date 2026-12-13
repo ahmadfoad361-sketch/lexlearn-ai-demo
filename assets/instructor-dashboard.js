@@ -41,9 +41,18 @@ async function savePasswordAndRelogin(form,statusId){
  }
 }
 function policy(){return '<p class="notice">هذه مؤشرات أولية لتغطية عناصر الأسئلة في التدريبات، وليست درجات جامعية. لا يُستدل على تحسن ثابت بين فترتين إلا إذا كان القياس متكافئًا ومعايير التصحيح موحدة.</p>';}
+function currentScope(){
+ return (state.roster.assignments||[]).find(a=>a.id===state.assignment);
+}
+function matchesReport(report,student,scope){
+ // Kuwait reports carry an explicit course key. Older Qatar summaries omit it.
+ return report?.student?.id===student && (report.course_id===scope.course_id ||
+  (scope.country!=="kw"&&report.course_id===undefined));
+}
 function scopeStudents(){
  const a=(state.roster?.students||[]);
- return a.filter(s=>s.assignment_id===state.assignment);
+ const scope=currentScope();
+ return scope?a.filter(s=>s.assignment_id===scope.id&&s.course_id===scope.course_id):[];
 }
 function updateProfileBadge(){
  const p=state.roster.profile||{};
@@ -77,13 +86,15 @@ function editForm(){
 }
 function assignments(){
  const a=state.roster.assignments||[];
- return '<section class="panel"><h2>المواد والفرق المكلف بتدريسها</h2><div class="grid">'+a.map(x=>'<div class="course"><b>'+esc(x.subject)+'</b><p>'+esc(window.LEX_ACADEMIC.university(x.university))+' — '+esc(x.faculty)+'</p><small>'+esc(window.LEX_ACADEMIC.year(x.year))+'</small></div>').join("")+'</div><label>المادة المعروضة<select id="scopeSelect">'+a.map(x=>'<option value="'+esc(x.id)+'" '+(state.assignment===x.id?"selected":"")+'>'+esc(x.subject)+' — '+esc(window.LEX_ACADEMIC.university(x.university))+' — '+esc(window.LEX_ACADEMIC.year(x.year))+'</option>').join("")+'</select></label></section>';
+ const title=x=>esc(x.subject)+(x.country==="kw"?" · "+esc(x.course_id)+(x.kind==="supervisor"?" · إشراف":" · تدريس"):"");
+ return '<section class="panel"><h2>المقررات والفرق المسندة إليك</h2><div class="grid">'+a.map(x=>'<div class="course"><b>'+title(x)+'</b><p>'+esc(window.LEX_ACADEMIC.university(x.university))+' — '+esc(x.faculty)+'</p><small>'+esc(window.LEX_ACADEMIC.year(x.year))+'</small></div>').join("")+'</div><label>المادة المعروضة<select id="scopeSelect">'+a.map(x=>'<option value="'+esc(x.id)+'" '+(state.assignment===x.id?"selected":"")+'>'+title(x)+' — '+esc(window.LEX_ACADEMIC.university(x.university))+' — '+esc(window.LEX_ACADEMIC.year(x.year))+'</option>').join("")+'</select></label></section>';
 }
 function studentProgress(r){
  if(!r)return '<p class="loading">اختر طالبًا لعرض ملخص حفظه وفهمه.</p>';
  const d=r.diagnostic||{},points=Array.isArray(r.checkpoints)?r.checkpoints:[];
  return '<section class="panel" id="professorSummaryPrintable"><div class="toolbar"><div>'+
  '<span class="eyebrow">ملخص تقدم المهارات</span><h2>'+esc(r.student?.name||"الطالب")+'</h2>'+
+ '<p>'+esc(currentScope()?.subject)+' · '+esc(currentScope()?.course_id)+'</p>'+
  '<p>'+esc(window.LEX_ACADEMIC.university(r.student?.university))+' — '+esc(r.student?.faculty)+' — '+esc(window.LEX_ACADEMIC.year(r.student?.year))+'</p></div>'+
  '<button type="button" class="print" id="printReport">طباعة ملخص الحفظ والفهم فقط</button></div>'+
  '<div class="grid three"><div class="metric"><span>تقدير الحفظ عند التشخيص</span><strong>'+pct(d.recall)+'</strong><small>قياس أولي مستقل</small></div>'+
@@ -128,25 +139,32 @@ async function saveProfile(e){
  }catch(_){el("profileStatus").textContent="تعذر الحفظ، تأكد من صحة رقم الواتساب وصلاحية الحساب.";}
 }
 async function loadStudent(studentId){
+ const scope=currentScope();
+ if(!scope||!scopeStudents().some(s=>s.id===studentId))return;
  state.selected=studentId;state.report=null;render();
  const box=el("individualResult");
  box.innerHTML='<section class="panel loading">جارٍ تحميل سجل الطالب ضمن صلاحية المقرر…</section>';
  try{
-  const r=await C.rpc("lex_staff_skill_progress",{p_student:studentId,p_course:(state.roster.assignments||[]).find(a=>a.id===state.assignment)?.course_id});
-  if(r.error)throw r.error;
+  const r=await C.rpc("lex_staff_skill_progress",{p_student:studentId,p_course:scope.course_id});
+  // render() replaces the result element, even on an A -> B -> A switch.
+  if(!box.isConnected||state.selected!==studentId||scope!==currentScope())return;
+  if(r.error||!matchesReport(r.data,studentId,scope))throw Error("report_scope");
   state.report=r.data;box.innerHTML=studentProgress(state.report);
   if(el("printReport"))el("printReport").onclick=()=>window.print();
  }catch(_){box.innerHTML='<section class="panel danger">تعذر تحميل سجل الطالب أو ليس ضمن صلاحية هذه المادة.</section>';}
 }
 async function groupAnalysis(){
- const students=scopeStudents(),node=el("groupResults");
+ const scope=currentScope(),students=scopeStudents(),node=el("groupResults"),button=el("runGroup");
+ if(!scope||button.disabled)return;
  if(students.length<5){node.innerHTML='<p class="notice">يلزم وجود خمسة طلاب على الأقل لعرض تحليل جماعي. تبقى مؤشرات كل طالب متاحة على حدة.</p>';return;}
+ button.disabled=true;
  node.innerHTML='<p class="loading">جارٍ حساب المؤشرات الإجمالية للفرقة والمقرر…</p>';
  try{
   const reports=[];
   for(const s of students.slice(0,150)){
-   const r=await C.rpc("lex_staff_skill_progress",{p_student:s.id,p_course:(state.roster.assignments||[]).find(a=>a.id===state.assignment)?.course_id});
-   if(!r.error&&r.data)reports.push(r.data);
+   const r=await C.rpc("lex_staff_skill_progress",{p_student:s.id,p_course:scope.course_id});
+   if(!node.isConnected||scope!==currentScope())return;
+   if(!r.error&&matchesReport(r.data,s.id,scope))reports.push(r.data);
   }
   if(reports.length<5){node.innerHTML='<p class="notice">البيانات المتاحة لأقل من خمسة طلاب، لذلك لا نعرض متوسطًا جماعيًا.</p>';return;}
   const means={recall:[],understanding:[]};
@@ -178,6 +196,7 @@ async function groupAnalysis(){
    '<p class="notice">لم تتوفر خمسة قياسات متكافئة في فترة متابعة واحدة بعد.</p>')+
    '<p class="hint">للمقارنة العلمية، تُجمع النتائج فقط عند توحيد فترة القياس ومعيار التصحيح؛ ولا يتم عرض الأسئلة أو الإجابات أو بنود التصحيح الفردية.</p>'+policy();
  }catch(_){node.innerHTML='<p class="danger">تعذر إتمام التحليل الجماعي.</p>';}
+ finally{button.disabled=false;}
 }
 async function reload(){
  const c=await LEX_CLOUD.profile();
@@ -195,7 +214,8 @@ async function reload(){
  const r=await C.rpc("lex_instructor_roster");
  if(r.error||!r.data||!r.data.profile)throw r.error||Error("no_profile");
  state.roster=r.data;
- state.assignment=state.assignment||(r.data.assignments||[])[0]?.id||"";
+ state.report=null;state.selected="";
+ if(!currentScope())state.assignment=(r.data.assignments||[])[0]?.id||"";
  render();
 }
 reload().catch(()=>APP.innerHTML='<section class="panel danger"><h2>تعذر فتح حساب الدكتور</h2><p>لا توجد صلاحية تدريس نشطة للحساب، أو لا توجد بيانات أكاديمية مكتملة. تواصل مع المشرف.</p><a href="instructor-login.html">العودة لتسجيل الدخول</a></section>');

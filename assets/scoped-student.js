@@ -85,7 +85,7 @@ function showPasswordGate(){
 }
 async function invoke(name,body){const r=await db.functions.invoke(name,{body});if(r.error)throw Error("temporarily_unavailable");if(!r.data||typeof r.data!=="object")throw Error("temporarily_unavailable");return r.data;}
 const AI_NOTICE="lexlearn-ai-grading-v1",AI_TYPE="external_ai_grading";
-function consentAction(label,accepted,after){const button=btn(label,async()=>{if(busy)return;busy=true;button.disabled=true;try{const saved=await cloud.recordConsent(AI_NOTICE,AI_TYPE,accepted);if(!saved||saved.accepted!==accepted||saved.notice_version!==AI_NOTICE)throw Error("consent_not_saved");busy=false;await after();}catch{busy=false;button.disabled=false;app.appendChild(el("p",t("تعذر حفظ قرارك. أعد المحاولة.","Your decision could not be saved. Please retry."),"status"));}});return button;}
+function consentAction(label,accepted,after){const button=btn(label,async()=>{if(busy)return;busy=true;button.disabled=true;try{const saved=await cloud.recordConsent(AI_NOTICE,AI_TYPE,accepted);if(!saved||saved.accepted!==accepted||saved.notice_version!==AI_NOTICE)throw Error("consent_not_saved");await after();busy=false;}catch{busy=false;button.disabled=false;app.appendChild(el("p",t("تعذر حفظ قرارك. أعد المحاولة.","Your decision could not be saved. Please retry."),"status"));}});return button;}
 function showConsent(){replace(el("h1",t("موافقتك على التصحيح الذكي","Your consent to AI grading")),el("p",t("يستخدم LexLearn خدمة OpenAI لتقييم نص إجابتك ومعايير السؤال. لا نرسل اسم حسابك أو بريده أو رقم هاتفه ضمن طلب التصحيح. تجنب كتابة أي بيانات شخصية في إجاباتك. تحفظ إجاباتك ونتائجك وفق سياسة الخصوصية، والتقدير مبدئي وليس درجة جامعية معتمدة.","LexLearn uses OpenAI to assess your answer text against the task rubric. Your account name, email and phone are not included in the grading request. Do not include personal details in your answers. Answers and results are stored under the privacy policy; estimates are preliminary, not accredited grades.")),el("p",t("الموافقة اختيارية؛ عدم الموافقة أو سحبها يوقف إرسال إجابات جديدة للتصحيح الذكي، دون حذف ما سبق حفظه. ويمكن مراجعة المشرف بشأن البدائل المتاحة.","Consent is optional. Refusal or withdrawal stops new AI grading submissions without deleting previously saved work. Ask your supervisor about available alternatives.")),link(en?"privacy-en.html":"privacy.html",t("سياسة الخصوصية","Privacy policy")),consentAction(t("أوافق على التصحيح الذكي","I consent to AI grading"),true,async()=>{await startWithConsent();}),consentAction(t("لا أوافق","I do not consent"),false,async()=>{showConsentDeclined();}));}
 function showConsentDeclined(){replace(el("h1",t("التصحيح الذكي متوقف","AI grading paused")),el("p",t("تم حفظ قرارك. لن يبدأ تصحيح جديد دون موافقتك؛ راجع المشرف بشأن البدائل.","Your decision was saved. No new AI grading will start without your consent; ask your supervisor about alternatives.")),btn(t("إعدادات الخصوصية — إدارة الموافقة","Privacy settings — manage consent"),showConsent));}
 // Registration records the general agreement once. Never open a new consent form automatically.
@@ -106,7 +106,7 @@ async function objective(action,run,slot=null,selected=null){
 function diagProgress(slot,total,completed){const pct=Math.round(100*completed/Math.max(total,1));const head=el("div",undefined,"diagProgressHeader"),track=el("div",undefined,"diagProgressTrack"),fill=el("span",undefined,"diagProgressFill");head.setAttribute("role","status");head.append(el("span",t("السؤال ","Question ")+slot+" / "+total),el("strong",pct+"%"));track.setAttribute("role","progressbar");track.setAttribute("aria-label",t("تقدّم الاختبار","Assessment progress"));track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(pct));fill.setAttribute("style","width:"+pct+"%");track.appendChild(fill);return [head,track];}
 function showObjective(o,s){
  const heading=el("h1",s.status==="study"?t("اقرأ المادة العلمية أولًا","Read the study material first"):t("الاختبار التشخيصي — الاختيارات","Diagnostic assessment — multiple choice"));
- const info=el("p",s.status==="study"?t("اقرأ هذه المفاهيم الستة من مقرر أصول القانون. بعد القراءة ستُخفى المادة وتبدأ الأسئلة دون الرجوع إليها.","Read these six Introduction to Law concepts. The study material will then be hidden while you answer.") : t("اختر إجابة واحدة أو «لا أدري». لن تظهر الإجابات الصحيحة أثناء الاختبار.","Choose one answer or Not sure. Correct answers are not revealed during the assessment."),"meta");
+ const info=el("p",s.status==="study"?t("اقرأ هذه المفاهيم الستة من مقرر أصول القانون. بعد القراءة ستُخفى المادة وتبدأ الأسئلة دون الرجوع إليها.","Read these six Principles of Law concepts. The study material will then be hidden while you answer.") : t("اختر إجابة واحدة أو «لا أدري». لن تظهر الإجابات الصحيحة أثناء الاختبار.","Choose one answer or Not sure. Correct answers are not revealed during the assessment."),"meta");
  const box=el("section",undefined,s.status==="study"?"legalStudy":"objectiveCard"),message=el("p",undefined,"status");message.hidden=true;message.setAttribute("role","alert");
  let button;
  async function advance(action,slot=null,value=null){if(busy)return;busy=true;button.disabled=true;message.hidden=true;try{const state=await objective(action,o.run_id,slot,value);objectiveStatus=state;objectiveRun=o.run_id;busy=false;if(state.status==="completed"||state.status==="legacy"){render(o);}else showObjective(o,state);}catch{message.textContent=t("تعذر تأكيد حفظ الخطوة. حدّث حالة الاختبار قبل إعادة الإجابة.","Could not confirm the step. Refresh assessment status before answering again.");message.hidden=false;box.appendChild(btn(t("استكمال من آخر خطوة محفوظة","Resume last saved step"),async()=>{if(busy)return;busy=true;try{const state=await objective("open",o.run_id);objectiveStatus=state;objectiveRun=o.run_id;busy=false;if(["completed","legacy"].includes(state.status))render(o);else showObjective(o,state);}catch{busy=false;message.hidden=false;}}));}finally{busy=false;button.disabled=false;}}
@@ -191,6 +191,60 @@ function render(o){const phase={baseline:t("التشخيص الأولي","Baseli
  app.appendChild(box);}
  app.appendChild(btn(t("تحديث حالة التصحيح","Refresh grading status"),async()=>{if(busy)return;busy=true;try{await open();}catch{notice("temporarily_unavailable");}finally{busy=false;}}));appendPrivacy();
 }
-async function boot(){try{if(!cloud?.isConfigured?.()){notice("sign_in");return;}db=cloud.db();profile=await cloud.requireStudent();logout.hidden=false;logout.onclick=async()=>{await cloud.clearStudentSession();root.location.replace(en?"student-login-en.html":"student-login.html");};let d=routeDecision(profile,root.LEX_CONFIG,null);if(d==="legacy_qa"){root.location.replace(en?"student-en.html":"student.html");return;}if(d==="password_required"){showPasswordGate();return;}if(d!=="resolve"){notice(d);return;}const route=await invoke("lexlearn-course-route-preview-v1",{});d=routeDecision(profile,root.LEX_CONFIG,route);if(d!=="open"){notice(d);return;}course=route.course;if(pageSubtitle)pageSubtitle.textContent=(en?(course.title_en||course.title_ar):course.title_ar)+" · "+course.course_code;await startWithConsent();}catch(e){notice(e?.message==="scope_mismatch"?"scope_mismatch":cloud?.sessionFailure?.(e)?"sign_in":"temporarily_unavailable");}}
+const switchCourse=btn(t("تغيير المقرر","Switch course"),()=>boot());
+switchCourse.hidden=true;
+sw.after(switchCourse);
+function courseLabel(c){
+ const title=en?(c.title_en||c.title_ar):c.title_ar;
+ const year=c.academic_year_index?t("السنة ","Year ")+c.academic_year_index:"";
+ return [title,c.course_code,year].filter(Boolean).join(" · ");
+}
+function showCourses(courses){
+ if(profile.country_code!=="kw"||!Array.isArray(courses)||!courses.length||
+    courses.some(c=>c?.country_code!=="kw"||typeof c.course_id!=="string"||!c.course_id)){
+  notice("scope_mismatch");return;
+ }
+ if(pageSubtitle)pageSubtitle.textContent=t("مقرراتي","My courses");
+ const choices=el("section",undefined,"passwordGate");
+ choices.appendChild(el("h2",t("اختر المقرر","Choose a course")));
+ for(const c of courses)choices.appendChild(btn(courseLabel(c),()=>boot(c.course_id)));
+ replace(choices);
+}
+async function boot(selected){
+ if(busy)return;
+ busy=true;
+ try{
+  // Clear the previous view before awaiting the new authorization. Drafts are
+  // in memory only, indexed by the server's per-course run and slot.
+  switchCourse.hidden=true;
+  course=activeRun=objectiveRun=objectiveStatus=null;
+  if(pageSubtitle)pageSubtitle.textContent="";
+  replace(el("p",t("جارٍ التحقق من المقررات…","Checking courses…"),"status"));
+  if(!cloud?.isConfigured?.()){notice("sign_in");return;}
+  db=cloud.db();
+  const previous=profile?.id;
+  profile=await cloud.requireStudent();
+  if(previous!==profile?.id){drafts.clear();assessmentStarted.clear();seenDiagnosticResult.clear();}
+  logout.hidden=false;
+  logout.onclick=async()=>{await cloud.clearStudentSession();root.location.replace(en?"student-login-en.html":"student-login.html");};
+  let d=routeDecision(profile,root.LEX_CONFIG,null);
+  if(d==="legacy_qa"){root.location.replace(en?"student-en.html":"student.html");return;}
+  if(d==="password_required"){showPasswordGate();return;}
+  if(d!=="resolve"){notice(d);return;}
+  const requested=typeof selected==="string"?selected:null;
+  switchCourse.hidden=!requested;
+  const route=await invoke("lexlearn-course-route-preview-v1",requested?{course_id:requested}:{});
+  d=routeDecision(profile,root.LEX_CONFIG,route);
+  if(d==="course_selection_required"){showCourses(route.courses);return;}
+  if(d!=="open"){notice(d);return;}
+  if(requested&&route.course.course_id!==requested){notice("scope_mismatch");return;}
+  course=route.course;
+  switchCourse.hidden=!(route.courses?.length>1);
+  if(pageSubtitle)pageSubtitle.textContent=courseLabel(course);
+  await startWithConsent();
+ }catch(e){
+  notice(e?.message==="scope_mismatch"?"scope_mismatch":cloud?.sessionFailure?.(e)?"sign_in":"temporarily_unavailable");
+ }finally{busy=false;}
+}
 boot();
 })(typeof window!=="undefined"?window:null);
