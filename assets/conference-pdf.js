@@ -20,7 +20,7 @@
     }
     return y;
   }
-  function drawSlide(node, number, lang) {
+  function drawSlide(node, number, lang, badge) {
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
     const ctx = c.getContext("2d");
@@ -31,6 +31,17 @@
     ctx.direction = "ltr"; ctx.textAlign = "left";
     ctx.font = "bold 56px Arial, sans-serif";
     ctx.fillText("LexLearn", 84, 109);
+    if (number === 1) {
+      if (badge) ctx.drawImage(badge, 364, 28, 120, 120);
+      const label = document.querySelector(".deckImpactSelection")?.textContent.trim();
+      if (label) {
+        ctx.font = "bold 26px Tahoma, Arial, sans-serif";
+        ctx.direction = lang === "ar" ? "rtl" : "ltr";
+        ctx.textAlign = "center";
+        ctx.fillText(label, W * 0.59, 106, W * 0.35);
+        ctx.direction = "ltr";
+      }
+    }
     ctx.textAlign = "right"; ctx.font = "bold 29px Arial, sans-serif";
     ctx.fillText(String(number).padStart(2, "0") + " / 06", W - 83, 106);
     ctx.fillStyle = BURGUNDY; ctx.fillRect(0, 175, W, 9);
@@ -84,10 +95,12 @@
     plain("trailer\n<< /Size " + (last + 1) + " /Root 1 0 R >>\nstartxref\n" + start + "\n%%EOF");
     return new Blob(chunks, {type:"application/pdf"});
   }
-  window.lexlearnDownloadPublicDeck = function (lang) {
+  window.lexlearnDownloadPublicDeck = async function (lang) {
     const nodes = Array.from(document.querySelectorAll(".slideCard"));
     if (!nodes.length) return;
-    const images = nodes.map((node, i) => drawSlide(node, i + 1, lang));
+    let badge = document.getElementById("impactDeckBadge");
+    if (badge) { try { await badge.decode(); } catch (_) { badge = null; } }
+    const images = nodes.map((node, i) => drawSlide(node, i + 1, lang, badge));
     const blob = makePDF(images);
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");

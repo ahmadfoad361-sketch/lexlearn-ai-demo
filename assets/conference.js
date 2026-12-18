@@ -14,22 +14,22 @@ const AR={
  problemLead:"قد يتذكر طالب نص القاعدة ويحتاج إلى تدريب على تطبيقها، بينما يفهمها آخر ويحتاج إلى تثبيتها في الذاكرة. الدرجة وحدها لا تحدد الخطوة الأنسب لكل منهما.",
  solutionLabel:"حل LexLearn",solutionHeading:"نبدأ بما يتقنه الطالب، ونبني عليه التدريب التالي.",
  solutionBody:"تستخدم LexLearn التشخيص لتقديم تدريب مستهدف، مع بقاء دور المشرف الأكاديمي في التدريس والتقييم الأكاديمي المستقل.",
- label02:"02 / كيف تعمل المنصة",howHeading:"خمس مهارات محددة، ومسار تعلم قابل للتكيف.",
- howNote:"المحاور الخمسة هي إطار المنتج المستهدف؛ أما التجربة التفاعلية العامة فتعرض جانبَي الحفظ والفهم فقط.",
+ label02:"02 / كيف تعمل المنصة",howHeading:"أربع مهارات مستهدفة، ومسار تعلم قابل للتكيف.",
+ howNote:"هذه المهارات الأربع هي أهداف التعلّم؛ أما التجربة التفاعلية العامة فتعرض جانبَي الحفظ والفهم فقط.",
  skill1:"الحفظ",skill1D:"استرجاع القاعدة القانونية بدقة.",
  skill2:"الفهم",skill2D:"شرح عناصر القاعدة وأسبابها.",
- skill3:"التطبيق",skill3D:"تطبيق الحكم على وقائع جديدة.",
  skill4:"الدقة القانونية",skill4D:"استخدام المصطلحات والشروط الصحيحة.",
  skill5:"بناء الإجابة في الامتحان",skill5D:"صياغة إجابة قانونية مرتبة ومعللة.",
  strengthTitle:"مثال لمبدأ التكيف",strengthBody:"حفظ قوي مع فهم أضعف ← تدريب على شرح عناصر القاعدة. فهم قوي مع حفظ أضعف ← بناء مفاتيح للتذكر انطلاقًا من الفكرة التي فهمها الطالب بالفعل.",
  label03:"03 / جرّب بنفسك",demoTitle:"عِش التجربة التفاعلية.",
- demoBody:"التجربة التفاعلية تعرض جزءًا من الفكرة، وتحديدًا الحفظ والفهم، مع تقييم محلي مبدئي. ولا تمثل تشخيصًا جامعيًا معتمدًا لجميع المهارات الخمس أو تجربة ميدانية مكتملة.",
+ demoBody:"التجربة التفاعلية تعرض جزءًا من الفكرة، وتحديدًا الحفظ والفهم، مع تقييم محلي مبدئي. ولا تمثل تشخيصًا جامعيًا معتمدًا لجميع المهارات الأربع أو تجربة ميدانية مكتملة.",
  demoButton:"جرّب التجربة التفاعلية ←",flow1:"اقرأ قاعدة قانونية",flow2:"أجب عن الأسئلة",flow3:"شاهد تحليلًا مبدئيًا",flow4:"نتدرّب انطلاقًا من نقاط قوتك",
  label04:"04 / عرض المشروع",deckTitle:"الفكرة في بطاقات عرض مختصرة.",
  deckDesc:"المشكلة، وطريقة التعلّم، وخطة التجربة الجامعية في ست شرائح.",download:"تحميل العرض PDF ↓",
  slide1Small:"المشكلة",slide1H:"أبعد من مجرد درجات",slide1P:"قد يتعثر طلاب القانون لأسباب مختلفة. يبدأ LexLearn بالتشخيص.",
  slide2Small:"آلية العمل",slide2H:"شخّص ← كيّف ← درّب",slide2P:"استثمر المهارة الأقوى لدى الطالب لتقوية المهارة الأضعف.",
- slide3Small:"المهارات الخمس",slide3H:"ملف تعلم أكثر وضوحًا",slide3P:"الحفظ · الفهم · التطبيق · الدقة القانونية · بناء الإجابة في الامتحان.",
+ deckImpactSelection:"اختيرت LexLearn ضمن Impact Startups في Web Summit Qatar 2027.",
+ slide3Small:"المهارات الأربع",slide3H:"ملف تعلم أكثر وضوحًا",slide3P:"الحفظ · الفهم · الدقة القانونية · بناء الإجابة في الامتحان.",
  slide4Small:"الوضع الحالي",slide4H:"نسخة تجريبية عاملة",slide4P:"تحليل الإجابات المقالية بالذكاء الاصطناعي: قيد التطوير. التحقق من الأثر التعليمي سيتم عبر التجربة المقترحة.",
  slide5Small:"التحقق الأكاديمي",slide5H:"30–60 طالبًا · 6–8 أسابيع",slide5P:"تجربة مقترحة بإشراف LexLearn ومتابعتها، مع قياس قبلي وبعدي بالتنسيق مع الجامعة.",
  slide6Small:"خريطة الطريق",slide6H:"التحقق الأكاديمي، ثم التوسع",slide6P:"نبدأ بالتعاون مع كليات القانون، ونتحقق من الأثر قبل التوسع في المواد والأسواق.",
@@ -72,15 +72,16 @@ const EN={
  label01:"01 / THE PROBLEM",problemHeading:"The same score can hide different learning problems.",
  problemLead:"One student remembers a rule but struggles to explain it. Another understands the idea but cannot recall it during an exam. A single score does not reveal the next useful step.",
  solutionLabel:"THE LEXLEARN RESPONSE",solutionHeading:"Start with what the student can do, then build the next skill.",solutionBody:"LexLearn guides skill diagnosis and practice without replacing university teaching or independent academic assessment.",
- label02:"02 / HOW IT WORKS",howHeading:"Five precise skills. One adaptable path.",howNote:"The five-axis framework is the product vision; the public interactive experience currently illustrates recall and understanding only.",
+ label02:"02 / HOW IT WORKS",howHeading:"Four target skills. One adaptable path.",howNote:"The four skills are the learning targets; the public interactive experience currently illustrates recall and understanding only.",
  skill1:"Recall",skill1D:"Retrieve the legal rule accurately.",skill2:"Understanding",skill2D:"Explain why the legal rule works.",skill3:"Application",skill3D:"Apply the rule to a new set of facts.",skill4:"Legal precision",skill4D:"Use accurate legal terms and conditions.",skill5:"Exam answer structure",skill5D:"Build a clear, supported legal answer.",
  strengthTitle:"Example of the adaptive principle",strengthBody:"Strong recall + weaker understanding → practise explaining each element of the rule. Strong understanding + weaker recall → create memory cues from the concept already understood.",
- label03:"03 / TRY IT YOURSELF",demoTitle:"Try the live experience.",demoBody:"The interactive experience shows part of the idea—recall and understanding, with provisional local evaluation. It does not represent a validated five-skill diagnosis or a completed university pilot.",demoButton:"Try the interactive experience ↗",
+ label03:"03 / TRY IT YOURSELF",demoTitle:"Try the live experience.",demoBody:"The interactive experience shows part of the idea—recall and understanding, with provisional local evaluation. It does not represent a validated four-skill diagnosis or a completed university pilot.",demoButton:"Try the interactive experience ↗",
  flow1:"Read a legal rule",flow2:"Answer questions",flow3:"See a provisional analysis",flow4:"Build the next skill from a strength",
  label04:"04 / PITCH DECK",deckTitle:"The idea, in slides.",deckDesc:"The problem, learning approach and proposed university pilot in six slides.",download:"Download PDF ↓",
  slide1Small:"THE OPPORTUNITY",slide1H:"Beyond grades",slide1P:"Law students may struggle for very different reasons. LexLearn starts with diagnosis.",
  slide2Small:"THE METHOD",slide2H:"Diagnose → Adapt → Practise",slide2P:"Use the student's strongest skill to strengthen the weakest skill.",
- slide3Small:"FIVE SKILLS",slide3H:"A clearer learning profile",slide3P:"Recall · Understanding · Application · Legal precision · Exam answer structure.",
+ deckImpactSelection:"Selected as an Impact Startup at Web Summit Qatar 2027",
+ slide3Small:"FOUR SKILLS",slide3H:"A clearer learning profile",slide3P:"Recall · Understanding · Legal precision · Exam answer structure.",
  slide4Small:"CURRENT STATUS",slide4H:"Working beta",slide4P:"AI analysis of written answers: in progress. Learning impact not yet proven.",
  slide5Small:"ACADEMIC VALIDATION",slide5H:"30–60 students · 6–8 weeks",slide5P:"A proposed LexLearn-led pilot with baseline and follow-up assessments.",
  slide6Small:"ACADEMIC ROADMAP",slide6H:"Validate, then expand",slide6P:"Work with law faculties, validate impact, then consider broader disciplines and markets.",
@@ -190,8 +191,7 @@ function setLang(next){
  const leadNote=typeof document.querySelector==="function"?document.querySelector(".leadForm .leadPrivacy"):null;
  if(leadNote)leadNote.textContent=t.leadLivePrivacy;
  deck.removeAttribute("download");
- deck.href=active==="ar"?"#deck":"assets/lexlearn-public-pitch-en.pdf";
- if(active==="en")deck.setAttribute("download","LexLearn-Public-Pitch-EN.pdf");
+ deck.href="#deck";
  waShare.href="https://api.whatsapp.com/send?text="+encodeURIComponent("LexLearn — https://lexlearnsmart.com/go/");
  const business=document.getElementById("waBusiness"),pilotWA=document.getElementById("pilotWhatsApp");
  const greeting=active==="ar"?"مرحبًا، تعرفت على LexLearn في Web Summit Qatar 2027 وأرغب في معرفة المزيد.":"Hello, I discovered LexLearn at Web Summit Qatar 2027 and would like to learn more.";
@@ -204,14 +204,14 @@ function setLang(next){
 
  try{localStorage.setItem("lexlearn_conference_language",active);}catch(_){}
 }
-function printArabicDeck(){
- if(typeof window.lexlearnDownloadPublicDeck==="function") window.lexlearnDownloadPublicDeck("ar");
+function downloadPublicDeck(lang){
+ if(typeof window.lexlearnDownloadPublicDeck==="function") window.lexlearnDownloadPublicDeck(lang);
  else alert("The download is unavailable. Please reload the page.");
 }
 
 languageButtonEN.addEventListener("click",function(){setLang("en");});
 languageButtonAR.addEventListener("click",function(){setLang("ar");});
-deck.addEventListener("click",function(event){if(active==="ar"){event.preventDefault();printArabicDeck();}});
+deck.addEventListener("click",function(event){event.preventDefault();downloadPublicDeck(active);});
 // Conference inquiry: only confirmed server storage counts as a submitted request.
 // If verification is not configured, the form is disabled and direct links remain available.
 const leadForm=document.getElementById("leadForm");
