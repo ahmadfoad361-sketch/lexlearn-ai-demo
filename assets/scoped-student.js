@@ -169,6 +169,37 @@ function appendPrivacy(){
  const cancel=btn(t("إلغاء","Cancel"),()=>{ask.hidden=false;explain.hidden=true;withdraw.hidden=true;cancel.hidden=true;});
  explain.hidden=withdraw.hidden=cancel.hidden=true;settings.append(ask,explain,withdraw,cancel);app.appendChild(settings);
 }
+// A Kuwait 104 break is display-only; keep the training form and its drafts mounted.
+function kuwaitBreak(courseId,phase){
+ if(courseId!=="kw-ku-law-104"||phase!=="training")return null;
+ const box=el("details",undefined,"privacySettings"), duration=el("select"), clock=el("output");
+ const label=el("label",t("مدة الاستراحة","Break length"));
+ duration.id="kw104BreakLength";label.htmlFor=duration.id;
+ for(const n of [5,10,15]){const option=el("option",n+" "+t("دقائق","min"));option.value=String(n);duration.appendChild(option);}
+ duration.value="10";clock.hidden=true;clock.setAttribute("aria-live","off");
+ const status=el("p",undefined,"meta");status.setAttribute("role","status");
+ let interval=0,ends=0;
+ const start=btn(t("ابدأ الاستراحة","Start break"),()=>{
+  if(interval)return;
+  const minutes=Number(duration.value);if(![5,10,15].includes(minutes))return;
+  ends=Date.now()+minutes*60000;duration.disabled=start.disabled=true;
+  clock.hidden=false;status.textContent=t("بدأت الاستراحة. تقدر ترجع فورًا متى ما أحببت.","Break started. You can resume whenever you like.");
+  function tick(){
+   if(!box.isConnected){root.clearInterval(interval);interval=0;return;}
+   const seconds=Math.max(0,Math.ceil((ends-Date.now())/1000));
+   clock.textContent=" "+String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+   if(!seconds){reset();status.textContent=t("انتهت الاستراحة. تقدر تكمّل تدريبك.","Break finished. You can continue training.");}
+  }
+  interval=root.setInterval(tick,1000);tick();
+ });
+ function reset(){if(interval)root.clearInterval(interval);interval=0;duration.disabled=start.disabled=false;}
+ const resume=btn(t("ارجع للتدريب","Resume training"),()=>{reset();box.open=false;box.querySelector("summary")?.focus();});
+ box.addEventListener("toggle",()=>{if(!box.open){reset();clock.hidden=true;status.textContent="";}});
+ box.append(el("summary",t("استراحة اختيارية","Optional break")),
+  el("p",t("الاستراحة لا ترسل إجاباتك ولا تغيّر درجتك. اترك الصفحة مفتوحة علشان المسودة تفضل موجودة.","The break does not submit answers or change your score. Keep this page open to retain your draft."),"meta"),
+  label,doc.createTextNode(" "),duration,doc.createTextNode(" "),start,doc.createTextNode(" "),resume,clock,status);
+ return box;
+}
 function render(o){const phase={baseline:t("التشخيص الأولي","Baseline assessment"),training:t("التدريب التكيفي","Adaptive training"),post:t("التقييم النهائي","Final assessment"),completed:t("اكتمل المسار","Pathway complete")}[o.phase];if(!phase){notice("temporarily_unavailable");return;}
  const assessment=o.phase==="baseline"||o.phase==="post",av=assessmentView(o);
  if(o.phase==="training"&&o.session===1&&o.tasks.every(x=>x.status==="unanswered")&&!seenDiagnosticResult.has(o.run_id)){showDiagnosticResult(o);return;}
@@ -200,6 +231,7 @@ function render(o){const phase={baseline:t("التشخيص الأولي","Baseli
  }
  if(o.phase==="completed"){app.appendChild(el("p",t("أتممت مراحل المسار.","You completed the pathway."),"status"));appendPrivacy();return;}
  if(assessment&&!av.next){app.appendChild(el("p",av.review?t("تم حفظ إجاباتك، وبعضها يحتاج إلى مراجعة قبل استكمال المسار.","Your answers are saved; some require review before continuing."):t("تم حفظ جميع إجاباتك. ننتظر اكتمال التصحيح لإظهار النتيجة والانتقال للمرحلة التالية.","All answers are saved. Grading must finish before results and the next stage."),"status"));}
+ const breakPanel=kuwaitBreak(course.course_id,o.phase);if(breakPanel)app.appendChild(breakPanel);
  for(const task of (assessment?(av.next?[av.next]:[]):o.tasks)){const box=el("section",undefined,"task");box.appendChild(el("p",(assessment?t("السؤال ","Question ")+task.slot+" / "+av.total:t("المهمة ","Task ")+task.slot),"meta"));box.appendChild(el("h2",task.prompt_ar));
  if(task.status==="unanswered"){const input=el("textarea");const draftKey=o.run_id+":"+o.phase+":"+task.slot;input.value=drafts.get(draftKey)||"";input.oninput=()=>drafts.set(draftKey,input.value);input.maxLength=4000;input.setAttribute("aria-label",t("إجابتك عن المهمة ","Answer to task ")+task.slot);const message=el("p",undefined,"meta");const submit=btn(assessment?t("حفظ الإجابة والمتابعة","Save answer and continue"):t("حفظ الإجابة","Save answer"),async()=>{if(busy)return;const answer=input.value.trim();if(!answer){message.textContent=t("اكتب إجابتك أولًا.","Enter your answer first.");return;}busy=true;submit.disabled=true;let outcome="unconfirmed";try{outcome=await saveAndRefresh(()=>invoke("lexlearn-scoped-student-v1",{action:"submit",course_id:course.course_id,run_id:o.run_id,phase:o.phase,slot:task.slot,answer}),open,()=>{drafts.delete(draftKey);input.disabled=true;message.textContent=t("تم حفظ الإجابة.","Answer saved.");});if(outcome==="unconfirmed")message.textContent=t("تعذر تأكيد الحفظ. أعد المحاولة بنفس الإجابة.","Save could not be confirmed. Retry with the same answer.");if(outcome==="saved_refresh_failed")message.textContent=t("تم حفظ الإجابة، لكن تعذر تحديث الشاشة. استخدم تحديث حالة التصحيح دون إعادة الإرسال.","Your answer was saved, but the view could not refresh. Refresh grading status instead of resubmitting.");}finally{busy=false;submit.disabled=outcome!=="unconfirmed";}});submit.id=assessment?"serverNext":"";box.append(input,submit,message);}
  else{const status=task.status==="graded"?(Number.isFinite(task.score)?t("تم التصحيح: ","Graded: ")+task.score+"%":t("تم تقييم الإجابة. تظهر النتيجة بعد اكتمال المرحلة.","Answer assessed. Results appear after the stage is complete.")):task.status==="review_required"?t("تحتاج الإجابة إلى مراجعة.","Answer needs review."):t("الإجابة محفوظة وتنتظر التصحيح.","Answer saved; awaiting grading.");box.appendChild(el("p",status,"status"));const note=en?task.feedback_en:task.feedback_ar;if(o.phase==="training"&&typeof note==="string"&&note.trim())box.appendChild(el("p",note));}
