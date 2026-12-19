@@ -178,11 +178,26 @@ function render(o){const phase={baseline:t("التشخيص الأولي","Baseli
   app.append(...diagProgress(Math.min(av.answered+1,av.total||6),av.total||6,av.answered));
  }
  app.appendChild(el("p",t("التقدير تعليمي مبدئي وليس درجة جامعية معتمدة.","Learning estimates are preliminary, not accredited university grades."),"meta"));
- const estimates=o.skill_estimates||{};
- const skills=el("section",undefined,"status");
- for(const [dim,label] of [["recall",t("الحفظ","Recall")],["understanding",t("الفهم","Understanding")]]){const v=estimates[dim]||{};const value=o.phase==="completed"?v.final:v.current;const row=el("p",label+": "+(Number.isFinite(value)?value+"%":t("لم يكتمل القياس","Not yet measured")));skills.appendChild(row);}
- skills.appendChild(el("p",t("الدرجات الحالية مبنية على آخر الإجابات المصححة؛ لا تعني وحدها نسبة تحسن علمية معتمدة.","Current estimates use recent graded answers; they are not a validated measure of learning gain."),"meta"));
- if(!assessment)app.appendChild(skills);
+ if(!assessment){
+  const estimates=o.skill_estimates||{},skills=el("section");
+  skills.setAttribute("aria-labelledby","kwSkillHeading");
+  const heading=el("h3",t("مؤشرات الحفظ والفهم","Recall and understanding estimates"));heading.id="kwSkillHeading";
+  const grid=el("div",undefined,"kwSkillGrid");
+  const format=new Intl.NumberFormat(en?"en":"ar-EG",{style:"percent",maximumFractionDigits:1});
+  for(const [dim,label] of [["recall",t("الحفظ","Recall")],["understanding",t("الفهم","Understanding")]]){
+   const v=estimates[dim]||{},value=o.phase==="completed"?v.final:v.current;
+   const card=el("article",undefined,"kwSkillCard");card.setAttribute("data-skill",dim);
+   card.appendChild(el("h4",label));
+   if(Number.isFinite(value)&&value>=0&&value<=100){
+    const display=el("bdi",format.format(value/100),"kwSkillNumber");display.setAttribute("aria-hidden","true");
+    const meter=el("meter");meter.min=0;meter.max=100;meter.value=value;meter.setAttribute("aria-label",label);
+    card.append(display,meter);
+   }else card.appendChild(el("p",t("لم يكتمل القياس","Not yet measured"),"meta"));
+   grid.appendChild(card);
+  }
+  skills.append(heading,grid,el("p",t("النسب تقديرات تعليمية من الإجابات المصححة، وليست درجات جامعية أو قياسًا معتمدًا للتحسن.","Percentages are learning estimates from graded answers, not university grades or a validated measure of improvement."),"meta"));
+  app.appendChild(skills);
+ }
  if(o.phase==="completed"){app.appendChild(el("p",t("أتممت مراحل المسار.","You completed the pathway."),"status"));appendPrivacy();return;}
  if(assessment&&!av.next){app.appendChild(el("p",av.review?t("تم حفظ إجاباتك، وبعضها يحتاج إلى مراجعة قبل استكمال المسار.","Your answers are saved; some require review before continuing."):t("تم حفظ جميع إجاباتك. ننتظر اكتمال التصحيح لإظهار النتيجة والانتقال للمرحلة التالية.","All answers are saved. Grading must finish before results and the next stage."),"status"));}
  for(const task of (assessment?(av.next?[av.next]:[]):o.tasks)){const box=el("section",undefined,"task");box.appendChild(el("p",(assessment?t("السؤال ","Question ")+task.slot+" / "+av.total:t("المهمة ","Task ")+task.slot),"meta"));box.appendChild(el("h2",task.prompt_ar));
